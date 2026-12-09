@@ -8,7 +8,7 @@ account: people sign up once, then sign in.
 | Route | Page | What it shows |
 | --- | --- | --- |
 | `/login`, `/signup` | Sign in / Create account | The way in. Signed-in users are sent to the overview. |
-| `/` | Overview | A welcome, profile progress, shortcuts and the next public holidays |
+| `/` | Overview | A welcome, shortcuts and the next public holidays |
 | `/pims` | PIMS | The signed-in person's own information: edit details, change password, see their role and teams |
 | `/team`, `/team/[id]` | Team Manager | The organisation as a connected tree (Entity → Teams → People), team pages and a people directory |
 | `/tools` | Tools | Open source and Closed & paid, each split into AI tools and other tools, with logos |
@@ -86,3 +86,8 @@ The image is multi-stage, runs as a non-root user on a read-only filesystem, kee
 has a health check on `/api/health`. Copy `.env.example` to `.env` first and set the sign-up variables. GitHub Actions
 (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build, `npm audit` and a Docker build on every pull request;
 Dependabot proposes weekly updates. See `SECURITY.md`.
+
+## Documentation
+
+Design and operations docs live in [`docs/`](docs/README.md): architecture, design system, pages, data model, auth and
+email, roles, security, deployment, development and roadmap.

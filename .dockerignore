@@ -10,5 +10,6 @@ data
 *.log
 *.tsbuildinfo
 README.md
+docs
 Dockerfile
 docker-compose*.yml

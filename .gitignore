@@ -80,3 +80,11 @@ desktop.ini
 /test-results/
 /playwright-report/
 /blob-report/
+
+# Caches and tool state
+.eslintcache
+.turbo/
+.claude/
+*.tmp
+*.swp
+.cache/

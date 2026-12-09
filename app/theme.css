@@ -159,7 +159,7 @@ html {
 }
 
 .stat--link:hover,
-.module:hover {
+.tile:hover {
   border-color: color-mix(in srgb, var(--blue) 55%, var(--line));
   box-shadow: var(--shadow-lg), 0 0 0 1px color-mix(in srgb, var(--blue) 20%, transparent);
   transform: translateY(-3px);
@@ -254,8 +254,7 @@ html {
 }
 
 .content > *,
-.content .grid > *,
-.modules > * {
+.content .grid > * {
   animation: rise 0.5s var(--ease-out) backwards;
 }
 
@@ -453,8 +452,7 @@ html {
   .hero__title span,
   .hero__mark,
   .content > *,
-  .content .grid > *,
-  .modules > * {
+  .content .grid > * {
     animation: none !important;
   }
 }
