@@ -1,136 +1,78 @@
 import "server-only";
-import { db, type EntityRow, type TeamRow } from "../db/index.ts";
+import { db, plain, transaction } from "../db/index.ts";
 
-export type Person = {
-  id: number;
-  employee_id: string;
-  full_name: string;
-  email: string;
-  job_title: string;
-  department: string;
-  office: string;
-  role: string;
-  created_at: string;
-  team_count: number;
-};
+export type OrgEntity = { id: number; name: string };
+export type OrgTeam = { id: number; name: string; description: string; entity_id: number | null; parent_id: number | null; lead_id: number | null };
+export type OrgPerson = { id: number; name: string; email: string; office: string; role: string; department: string; team_id: number | null };
+export type Organisation = { entities: OrgEntity[]; teams: OrgTeam[]; people: OrgPerson[] };
 
-export type TeamSummary = TeamRow & {
-  lead_name: string | null;
-  entity_name: string | null;
-  member_count: number;
-  /** Up to five member names, for the avatar stack. */
-  preview: string[];
-};
-
-export type TeamMember = Pick<Person, "id" | "full_name" | "email" | "job_title" | "department" | "office" | "role"> & { added_at: string };
-
-/** node:sqlite rows have no prototype, which React cannot send to client components, so copy them. */
-const plain = <T,>(rows: unknown[]) => rows.map((row) => ({ ...(row as object) }) as T);
-
-export function listPeople(): Person[] {
-  const people = db()
-    .prepare(
-      `SELECT u.id, u.employee_id, u.full_name, u.email, u.job_title, u.department, u.office, u.role, u.created_at,
-              (SELECT COUNT(*) FROM team_members m WHERE m.user_id = u.id) AS team_count
-       FROM users u ORDER BY u.full_name COLLATE NOCASE`,
-    )
-    .all();
-  return plain<Person>(people);
-}
-
-export function listTeams(): TeamSummary[] {
-  const rows = db()
-    .prepare(
-      `SELECT t.*, l.full_name AS lead_name, e.name AS entity_name,
-              (SELECT COUNT(*) FROM team_members m WHERE m.team_id = t.id) AS member_count
-       FROM teams t LEFT JOIN users l ON l.id = t.lead_id LEFT JOIN entities e ON e.id = t.entity_id
-       ORDER BY t.name COLLATE NOCASE`,
-    )
-    .all();
-  const teams = plain<Omit<TeamSummary, "preview">>(rows);
-  // One query for every team's first five members (the lead first), instead of one query per team.
-  const ranked = db()
-    .prepare(
-      `SELECT team_id, full_name FROM (
-         SELECT m.team_id, u.full_name,
-                ROW_NUMBER() OVER (PARTITION BY m.team_id ORDER BY (u.id = t.lead_id) DESC, m.added_at) AS place
-         FROM team_members m JOIN users u ON u.id = m.user_id JOIN teams t ON t.id = m.team_id
-       ) WHERE place <= 5 ORDER BY team_id, place`,
-    )
-    .all() as { team_id: number; full_name: string }[];
-  const previews = new Map<number, string[]>();
-  for (const { team_id, full_name } of ranked) previews.set(team_id, [...(previews.get(team_id) ?? []), full_name]);
-  return teams.map((team) => ({ ...team, preview: previews.get(team.id) ?? [] }));
-}
-
-export function getTeam(id: number) {
-  const team = db()
-    .prepare(
-      `SELECT t.*, l.full_name AS lead_name, e.name AS entity_name
-       FROM teams t LEFT JOIN users l ON l.id = t.lead_id LEFT JOIN entities e ON e.id = t.entity_id WHERE t.id = ?`,
-    )
-    .get(id) as (TeamRow & { lead_name: string | null; entity_name: string | null }) | undefined;
-  if (!team) return null;
-  const members = db()
-    .prepare(
-      `SELECT u.id, u.full_name, u.email, u.job_title, u.department, u.office, u.role, m.added_at
-       FROM team_members m JOIN users u ON u.id = m.user_id
-       WHERE m.team_id = ? ORDER BY (u.id = ?) DESC, u.full_name COLLATE NOCASE`,
-    )
-    .all(id, team.lead_id ?? 0);
-  return { team: { ...team }, members: plain<TeamMember>(members) };
-}
-
-export function teamsFor(userId: number) {
-  const rows = db()
-    .prepare(
-      `SELECT t.id, t.name, (t.lead_id = ?) AS is_lead FROM team_members m JOIN teams t ON t.id = m.team_id
-       WHERE m.user_id = ? ORDER BY t.name COLLATE NOCASE`,
-    )
-    .all(userId, userId);
-  return plain<{ id: number; name: string; is_lead: number }>(rows);
-}
-
-export function listEntities(): EntityRow[] {
-  return plain<EntityRow>(db().prepare("SELECT * FROM entities ORDER BY name COLLATE NOCASE").all());
-}
-
-export type HierarchyPerson = { id: number; full_name: string; job_title: string; role: string };
-export type HierarchyTeam = { id: number; name: string; description: string; lead_id: number | null; members: HierarchyPerson[] };
-export type HierarchyEntity = EntityRow & { teams: HierarchyTeam[] };
-
-/** The whole organisation as Entity → Teams → People, plus whatever is not placed yet. */
-export function getHierarchy() {
+/**
+ * The whole company in one read: entities, teams and people. Each person has one home team, their first membership;
+ * the org chart, the lists and the move form all work from that.
+ */
+export function getOrganisation(): Organisation {
   const database = db();
-  const teams = plain<TeamRow>(database.prepare("SELECT * FROM teams ORDER BY name COLLATE NOCASE").all());
-  const memberships = plain<HierarchyPerson & { team_id: number }>(
+  const entities = plain<OrgEntity>(database.prepare("SELECT id, name FROM entities ORDER BY id").all());
+  const teams = plain<OrgTeam>(database.prepare("SELECT id, name, description, entity_id, parent_id, lead_id FROM teams ORDER BY id").all());
+  const people = plain<OrgPerson>(
     database
       .prepare(
-        `SELECT m.team_id, u.id, u.full_name, u.job_title, u.role
-         FROM team_members m JOIN users u ON u.id = m.user_id ORDER BY u.full_name COLLATE NOCASE`,
+        `SELECT u.id, u.full_name AS name, u.email, u.office, u.role, u.department,
+                (SELECT m.team_id FROM team_members m WHERE m.user_id = u.id ORDER BY m.added_at, m.team_id LIMIT 1) AS team_id
+         FROM users u ORDER BY u.id`,
       )
       .all(),
   );
+  return { entities, teams, people };
+}
 
-  const byTeam = new Map<number, HierarchyPerson[]>();
-  for (const { team_id, ...person } of memberships) byTeam.set(team_id, [...(byTeam.get(team_id) ?? []), person]);
+export function teamNameTaken(name: string) {
+  return Boolean(db().prepare("SELECT 1 FROM teams WHERE name = ? COLLATE NOCASE").get(name));
+}
 
-  const toNode = (team: TeamRow): HierarchyTeam => {
-    // The lead goes first, then everyone else by name.
-    const members = [...(byTeam.get(team.id) ?? [])].sort((a, b) => Number(b.id === team.lead_id) - Number(a.id === team.lead_id));
-    return { id: team.id, name: team.name, description: team.description, lead_id: team.lead_id, members };
-  };
+export function teamExists(id: number) {
+  return Boolean(db().prepare("SELECT 1 FROM teams WHERE id = ?").get(id));
+}
 
-  const entities: HierarchyEntity[] = listEntities().map((entity) => ({
-    ...entity,
-    teams: teams.filter((team) => team.entity_id === entity.id).map(toNode),
-  }));
-  const unassignedTeams = teams.filter((team) => team.entity_id === null).map(toNode);
+export function entityExists(id: number) {
+  return Boolean(db().prepare("SELECT 1 FROM entities WHERE id = ?").get(id));
+}
 
-  const placed = new Set(memberships.map((membership) => membership.id));
-  const unplacedPeople = listPeople()
-    .filter((person) => !placed.has(person.id))
-    .map(({ id, full_name, job_title, role }) => ({ id, full_name, job_title, role }));
+/** Puts a person in exactly one team (or none). They stop leading any other team, since a lead belongs to their team. */
+function placePerson(personId: number, teamId: number | null) {
+  const database = db();
+  database.prepare("DELETE FROM team_members WHERE user_id = ?").run(personId);
+  database.prepare("UPDATE teams SET lead_id = NULL WHERE lead_id = ? AND id IS NOT ?").run(personId, teamId);
+  if (teamId !== null) database.prepare("INSERT INTO team_members (team_id, user_id) VALUES (?, ?)").run(teamId, personId);
+}
 
-  return { entities, unassignedTeams, unplacedPeople };
+export function movePerson(personId: number, teamId: number | null) {
+  transaction(() => placePerson(personId, teamId));
+}
+
+/** Creates a team under an entity or another team. The lead joins it and leads only this team from now on. */
+export function createTeam(team: { name: string; description: string; entityId: number | null; parentId: number | null; leadId: number | null }, createdBy: number) {
+  return transaction(() => {
+    const database = db();
+    // A sub-team belongs to the same entity as the team above it.
+    const entityId = team.parentId !== null
+      ? ((database.prepare("SELECT entity_id FROM teams WHERE id = ?").get(team.parentId) as { entity_id: number | null } | undefined)?.entity_id ?? null)
+      : team.entityId;
+    const id = Number(
+      database
+        .prepare("INSERT INTO teams (entity_id, parent_id, name, description, lead_id, created_by) VALUES (?, ?, ?, ?, ?, ?)")
+        .run(entityId, team.parentId, team.name, team.description, team.leadId, createdBy).lastInsertRowid,
+    );
+    if (team.leadId !== null) {
+      placePerson(team.leadId, id);
+      database.prepare("UPDATE teams SET lead_id = ? WHERE id = ?").run(team.leadId, id);
+      // Leading a team makes a member a manager; admins stay admins.
+      database.prepare("UPDATE users SET role = 'manager' WHERE id = ? AND role = 'member'").run(team.leadId);
+    }
+    return id;
+  });
+}
+
+export function addToTeam(personId: number, teamId: number | null) {
+  movePerson(personId, teamId);
 }

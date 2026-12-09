@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --conditions=react-server --disable-warning=ExperimentalWarning --test \"tests/*.test.ts\"",
     "smoke": "node scripts/smoke.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "seed:demo": "node --conditions=react-server --disable-warning=ExperimentalWarning scripts/seed-demo.ts"
   },
   "dependencies": {
     "lucide-react": "^1.61.0",

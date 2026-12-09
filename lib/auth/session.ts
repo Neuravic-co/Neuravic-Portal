@@ -67,7 +67,9 @@ export const currentUser = cache(async (): Promise<User | null> => {
   const row = db()
     .prepare(
       `SELECT u.id, u.employee_id, u.full_name, u.email, u.job_title, u.department, u.office, u.phone, u.start_date,
-              u.bio, u.role, u.created_at, u.last_login_at
+              u.bio, u.role, u.created_at, u.last_login_at, u.email_verified_at, u.dob, u.nationality, u.languages,
+              u.marital_status, u.personal_email, u.address, u.emergency_contact, u.work_phone, u.account_status,
+              u.password_changed_at
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > ?`,
     )

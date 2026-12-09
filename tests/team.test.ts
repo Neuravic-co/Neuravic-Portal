@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 process.env.PORTAL_DB_PATH = join(mkdtempSync(join(tmpdir(), "portal-team-")), "team.db");
 const { db } = await import("../lib/db/index.ts");
-const { getHierarchy, getTeam, listPeople, listTeams, teamsFor } = await import("../lib/services/teams.ts");
+const { createTeam, getOrganisation, movePerson } = await import("../lib/services/teams.ts");
 
 const person = (name: string) =>
   Number(
@@ -14,54 +14,42 @@ const person = (name: string) =>
       .prepare("INSERT INTO users (employee_id, full_name, email, password_hash) VALUES (?, ?, ?, 'x')")
       .run(`NV-${name}`, name, `${name.toLowerCase()}@example.com`).lastInsertRowid,
   );
-const team = (name: string, lead: number | null) =>
-  Number(db().prepare("INSERT INTO teams (name, lead_id) VALUES (?, ?)").run(name, lead).lastInsertRowid);
-const enrol = (teamId: number, userId: number) =>
-  db().prepare("INSERT INTO team_members (team_id, user_id) VALUES (?, ?)").run(teamId, userId);
 
-const lead = person("Lena");
-const others = ["Omar", "Nour", "Ravi", "Sara", "Tariq", "Uma"].map(person);
-const alpha = team("Alpha", lead);
-enrol(alpha, lead);
-others.forEach((id) => enrol(alpha, id));
-const beta = team("Beta", null);
-const outsider = person("Zed");
+test("a new database starts with the Neura and Nurex entities and Neura's teams", () => {
+  const org = getOrganisation();
+  assert.deepEqual(org.entities.map((e) => e.name), ["Neura", "Nurex"]);
+  const neura = org.entities[0].id;
+  assert.ok(org.teams.length >= 8);
+  assert.ok(org.teams.every((t) => t.entity_id === neura));
+});
 
-test("listTeams gives each team a count and at most five names, lead first", () => {
-  const teams = listTeams();
-  const a = teams.find((t) => t.id === alpha)!;
-  assert.equal(a.member_count, 7);
-  assert.equal(a.preview.length, 5);
-  assert.equal(a.preview[0], "Lena");
-  assert.equal(a.lead_name, "Lena");
-  const b = teams.find((t) => t.id === beta)!;
-  assert.deepEqual(b.preview, []);
-  assert.equal(b.member_count, 0);
+test("each person has one home team, and moving replaces it", () => {
+  const lena = person("Lena");
+  const [software, ai] = getOrganisation().teams;
+  movePerson(lena, software.id);
+  assert.equal(getOrganisation().people.find((p) => p.id === lena)?.team_id, software.id);
+  movePerson(lena, ai.id);
+  assert.equal(getOrganisation().people.find((p) => p.id === lena)?.team_id, ai.id);
+  movePerson(lena, null);
+  assert.equal(getOrganisation().people.find((p) => p.id === lena)?.team_id, null);
+});
+
+test("creating a team moves the lead into it, makes them a manager and ends their other lead", () => {
+  const omar = person("Omar");
+  const first = createTeam({ name: "Platform", description: "", entityId: getOrganisation().entities[0].id, parentId: null, leadId: omar }, omar);
+  const second = createTeam({ name: "Edge", description: "", entityId: null, parentId: first, leadId: omar }, omar);
+  const org = getOrganisation();
+  const edge = org.teams.find((t) => t.id === second)!;
+  assert.equal(edge.parent_id, first);
+  assert.equal(edge.entity_id, org.entities[0].id, "a sub-team takes its parent's entity");
+  assert.equal(org.teams.find((t) => t.id === first)?.lead_id, null);
+  assert.equal(edge.lead_id, omar);
+  const omarRow = org.people.find((p) => p.id === omar)!;
+  assert.equal(omarRow.team_id, second);
+  assert.equal(omarRow.role, "manager");
 });
 
 test("rows are plain objects that can be sent to client components", () => {
-  for (const row of [...listPeople(), ...listTeams()]) assert.equal(Object.getPrototypeOf(row), Object.prototype);
-});
-
-test("getTeam returns members with the lead first, and null for unknown ids", () => {
-  const found = getTeam(alpha)!;
-  assert.equal(found.members[0].full_name, "Lena");
-  assert.equal(found.members.length, 7);
-  assert.equal(getTeam(999_999), null);
-});
-
-test("teamsFor marks the lead", () => {
-  assert.deepEqual(teamsFor(lead).map((t) => [t.name, t.is_lead]), [["Alpha", 1]]);
-  assert.deepEqual(teamsFor(outsider), []);
-});
-
-test("hierarchy nests teams under entities and lists unplaced teams and people", () => {
-  const entity = Number(db().prepare("INSERT INTO entities (name) VALUES ('Neuravic')").run().lastInsertRowid);
-  db().prepare("UPDATE teams SET entity_id = ? WHERE id = ?").run(entity, alpha);
-  const tree = getHierarchy();
-  assert.equal(tree.entities.length, 1);
-  assert.deepEqual(tree.entities[0].teams.map((t) => t.name), ["Alpha"]);
-  assert.equal(tree.entities[0].teams[0].members[0].full_name, "Lena");
-  assert.deepEqual(tree.unassignedTeams.map((t) => t.name), ["Beta"]);
-  assert.deepEqual(tree.unplacedPeople.map((p) => p.full_name), ["Zed"]);
+  const org = getOrganisation();
+  for (const row of [org.entities[0], org.teams[0], org.people[0]]) assert.equal(Object.getPrototypeOf(row), Object.prototype);
 });
