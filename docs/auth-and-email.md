@@ -135,7 +135,7 @@ register this address". Links are built from `PORTAL_BASE_URL`, never from reque
 removed to block header injection. `sendMail` returns false and logs on failure instead of throwing, so a mail outage
 cannot break sign-up. Timeouts: 10 s connect, 10 s greeting, 20 s socket.
 
-For development run Mailpit (`docker compose -f docker-compose.dev.yml up -d`), set `SMTP_HOST=127.0.0.1
+For development run Mailpit (`docker compose up -d mailpit`), set `SMTP_HOST=127.0.0.1
 SMTP_PORT=1025`, and read mail at <http://localhost:8025>. For production use a provider (Resend, Postmark, Amazon
 SES) with `SMTP_REQUIRE_TLS=true`.
 

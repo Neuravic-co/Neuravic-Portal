@@ -3,6 +3,22 @@
 The internal Neuravic portal, built with Next.js and the same colours as the main Neuravic site. Every page needs an
 account: people sign up once, then sign in.
 
+## Stack
+
+The portal uses this fixed set of tools and nothing else. Keep it that way: add a new library only when these cannot
+do the job.
+
+| Part | Tool |
+| --- | --- |
+| Framework | Next.js 16 (App Router, Server Actions) with React 19 |
+| Language | TypeScript |
+| Styling | Plain CSS in `styles/`, with design tokens as CSS variables |
+| Database | SQLite, built into Node (`node:sqlite`) |
+| Email | nodemailer (Mailpit for testing) |
+| Logos | simple-icons |
+| Checks | ESLint, `node --test`, Playwright |
+| Running it | Docker: one `Dockerfile` and one `docker-compose.yml` |
+
 ## Pages
 
 | Route | Page | What it shows |
@@ -63,7 +79,7 @@ Email is switched on by setting `SMTP_HOST` (see `.env.example`). With it on:
 - In production, sign-up from an allowed domain stays closed until email is set up (or `PORTAL_ALLOW_UNVERIFIED_EMAIL=true`).
   Accounts that existed before this feature count as confirmed.
 
-For development, `docker compose -f docker-compose.dev.yml up -d` starts [Mailpit](https://mailpit.axllent.org), a test
+For development, `docker compose up -d mailpit` starts [Mailpit](https://mailpit.axllent.org), a test
 mail server (it replaces MailHog, which is no longer maintained). Use `SMTP_HOST=127.0.0.1 SMTP_PORT=1025` and read mail
 at http://localhost:8025. CI runs Mailpit too, and the browser tests read the confirmation and reset emails from it.
 For production use a provider such as Resend, Postmark or Amazon SES with `SMTP_REQUIRE_TLS=true`.
@@ -89,8 +105,11 @@ shows a lettered tile. Copy for both languages is in `lib/i18n/en.ts` and `lib/i
 ## Deploy
 
 ```bash
-docker compose up -d --build   # serves on 127.0.0.1:5174; put an HTTPS reverse proxy in front
+docker compose up -d --build   # portal on 127.0.0.1:5174, test mail inbox on 127.0.0.1:8025
 ```
+
+In production, remove the `mailpit` service and its two SMTP lines from `docker-compose.yml`, put your mail provider
+in `.env`, and put an HTTPS reverse proxy in front.
 
 The image is multi-stage, runs as a non-root user on a read-only filesystem, keeps data in the `portal-data` volume and
 has a health check on `/api/health`. Copy `.env.example` to `.env` first and set the sign-up variables. GitHub Actions

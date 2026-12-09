@@ -11,7 +11,7 @@ npm run dev          # http://localhost:5174
 
 The first run creates `data/portal.db`. The first account you create becomes admin. `npm run seed:demo` fills a
 development database with sample people, teams and records (see the README for the demo sign-ins). For email flows start Mailpit
-(`docker compose -f docker-compose.dev.yml up -d`) and set `SMTP_HOST=127.0.0.1 SMTP_PORT=1025` in `.env`.
+(`docker compose up -d mailpit`) and set `SMTP_HOST=127.0.0.1 SMTP_PORT=1025` in `.env`.
 
 > This project uses a Next.js version with breaking changes. Before changing framework-level code, read the relevant
 > guide in `node_modules/next/dist/docs/` and heed deprecation notices (see `AGENTS.md`).

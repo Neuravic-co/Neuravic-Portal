@@ -77,4 +77,4 @@ All Actions are pinned by commit digest with the version in a comment.
 
 ## Local development services
 
-`docker-compose.dev.yml` runs Mailpit (SMTP on 1025, inbox on 8025), bound to `127.0.0.1`.
+The `mailpit` service in `docker-compose.yml` is a test mail server (SMTP on 1025, inbox on 8025), bound to `127.0.0.1`. Remove it in production and point `SMTP_*` at a real provider.
