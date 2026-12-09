@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AuthHead } from "@/components/auth/auth-head";
+import { getI18n } from "@/lib/i18n/server";
 import { SignupForm } from "./signup-form";
 
 export const metadata: Metadata = { title: "Create account" };
 
-export default function SignupPage() {
+export default async function SignupPage() {
+  const { t } = await getI18n();
   return (
     <>
-      <p className="page-head__eyebrow">Get started</p>
-      <h1 className="auth__heading">Create your account</h1>
-      <p className="auth__lead">Your details go into PIMS, where you can update them at any time.</p>
+      <AuthHead title={t.createAccount} sub={t.authSubUp} />
       <SignupForm />
-      <p className="auth__switch">
-        Already have an account? <Link href="/login">Sign in</Link>
-      </p>
+      <div className="auth-or">{t.or}</div>
+      <Link href="/login" className="btn-2 auth-switch">
+        {t.toSignIn}
+      </Link>
+      <p className="muted auth-note">{t.signinNote}</p>
     </>
   );
 }

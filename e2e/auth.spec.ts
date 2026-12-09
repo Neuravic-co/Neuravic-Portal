@@ -65,7 +65,7 @@ test.describe.configure({ mode: "serial" });
 test("anonymous visitors are sent to the sign-in page", async ({ page }) => {
   await page.goto("/pims");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("heading", { name: "Sign in to the portal" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
 });
 
 test("sign-up shows a message for each problem and keeps what was typed", async ({ page }) => {

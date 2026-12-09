@@ -54,9 +54,9 @@ Built per request in [`proxy.ts`](../proxy.ts) with a fresh nonce:
 ```
 default-src 'self'
 script-src 'self' 'nonce-…' 'strict-dynamic'          (+ 'unsafe-eval' in development only)
-style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net
-font-src 'self' https://use.typekit.net https://p.typekit.net
-img-src 'self' data: blob: https://p.typekit.net
+style-src 'self' 'unsafe-inline'
+font-src 'self'
+img-src 'self' data: blob:
 connect-src 'self'
 object-src 'none'
 base-uri 'self'

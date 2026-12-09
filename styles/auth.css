@@ -1,0 +1,89 @@
+/* Sign-in and the other account pages: navy hero with the animated mark beside the form. */
+
+.auth { flex: 1; min-height: 100vh; display: flex; flex-wrap: wrap; }
+
+.auth__hero {
+  flex: 1 1 460px;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 85% 10%, #12205e 0%, #0a1128 45%, #070a12 100%);
+  color: #ffffff;
+  padding: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+}
+.auth__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.orb { position: absolute; border-radius: 50%; pointer-events: none; }
+.orb--light {
+  width: 520px; height: 520px; top: -160px; inset-inline-end: -180px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 68%);
+  animation: neu-drift 16s ease-in-out infinite;
+}
+.orb--violet {
+  width: 460px; height: 460px; bottom: -140px; inset-inline-start: -120px;
+  background: radial-gradient(circle, rgba(124, 134, 242, 0.45), rgba(124, 134, 242, 0) 68%);
+  animation: neu-drift2 19s ease-in-out infinite;
+}
+.orb--ring {
+  width: 340px; height: 340px; top: 38%; inset-inline-end: -60px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  animation: neu-spin 40s linear infinite;
+}
+.orb--ring span { position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; border-radius: 50%; background: #ffffff; }
+
+.auth__brand { position: relative; display: flex; align-items: center; gap: 16px; animation: neu-fade 1s ease-out both; }
+.auth__brand > span { font-family: var(--font-grotesk); font-size: 26px; letter-spacing: 0.14em; }
+.auth__piece { animation: neu-piece 7s ease-in-out infinite; }
+
+.auth__pitch { position: relative; display: flex; flex-direction: column; gap: 28px; }
+.auth__title { margin: 0; font-family: var(--font-display); font-size: 48px; line-height: 1.1; animation: neu-rise 0.8s ease-out both; }
+.auth__sub { margin: 0; font-size: 17px; opacity: 0.9; max-width: 420px; line-height: 1.5; animation: neu-rise 0.8s 0.15s ease-out both; }
+.auth__features { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.auth__features li { display: flex; align-items: center; gap: 14px; opacity: 0; animation: neu-rise 0.7s ease-out forwards; }
+.auth__tick {
+  flex: none; width: 36px; height: 36px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  display: flex; align-items: center; justify-content: center;
+}
+.auth__rights { position: relative; font-size: 13px; opacity: 0.75; }
+
+.auth__main { flex: 1 1 460px; padding: 48px 24px; display: flex; align-items: center; justify-content: center; }
+.auth__panel { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 28px; }
+.auth__logo { display: flex; align-items: center; gap: 10px; }
+.auth__logo svg { fill: var(--blue); }
+.auth__logo span { font-family: var(--font-grotesk); font-size: 18px; letter-spacing: 0.1em; }
+
+/* The form side. */
+.auth-head { display: flex; flex-direction: column; gap: 8px; }
+.auth-head h1 { margin: 0; font-family: var(--font-display); font-size: 36px; letter-spacing: -0.02em; }
+.auth-form { display: flex; flex-direction: column; gap: 18px; }
+.auth-form .btn, .auth-switch { min-height: 48px; border-radius: 12px; }
+.auth-or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.auth-switch { display: inline-flex; align-items: center; justify-content: center; }
+.auth-note { font-size: 13px; text-align: center; }
+.auth-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 14px; }
+
+@keyframes neu-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes neu-piece { 0%, 100% { transform: translate(0, 0); opacity: 1; } 50% { transform: translate(var(--dx), var(--dy)); opacity: 0.55; } }
+@keyframes neu-drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(40px, -50px) scale(1.12); } }
+@keyframes neu-drift2 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-50px, 40px) scale(1.18); } }
+@keyframes neu-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .auth__features li, .auth__piece, .orb, .auth__title, .auth__sub, .auth__brand { animation: none !important; opacity: 1 !important; }
+}
+@media (max-width: 700px) {
+  .auth__hero { padding: 40px 24px; }
+  .auth__title { font-size: 36px; }
+}

@@ -1,34 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AuthHead } from "@/components/auth/auth-head";
+import { Notice } from "@/components/ui/form-fields";
 import { findToken } from "@/lib/auth/email-tokens";
+import { getI18n } from "@/lib/i18n/server";
 import { ResetForm } from "./reset-form";
 
 export const metadata: Metadata = { title: "Choose a new password", robots: { index: false } };
 
 export default async function ResetPasswordPage({ searchParams }: { searchParams: Promise<{ token?: string | string[] }> }) {
   const { token } = await searchParams;
+  const { t } = await getI18n();
   const value = typeof token === "string" ? token : "";
   const valid = findToken(value, "reset") !== null;
 
-  return (
+  return valid ? (
     <>
-      <p className="page-head__eyebrow">Account recovery</p>
-      <h1 className="auth__heading">Choose a new password</h1>
-      {valid ? (
-        <>
-          <p className="auth__lead">You will be signed out everywhere, then you can sign in with the new password.</p>
-          <ResetForm token={value} />
-        </>
-      ) : (
-        <>
-          <p className="alert alert--error" role="alert">
-            This link is invalid or has expired.
-          </p>
-          <p className="auth__switch">
-            <Link href="/forgot-password">Ask for a new reset link</Link>
-          </p>
-        </>
-      )}
+      <AuthHead title={t.resetTitle} sub={t.resetSub} />
+      <ResetForm token={value} />
+    </>
+  ) : (
+    <>
+      <AuthHead title={t.resetTitle} />
+      <Notice tone="bad">{t.linkInvalid}</Notice>
+      <Link href="/forgot-password" className="btn-2 auth-switch">
+        {t.askNewReset}
+      </Link>
     </>
   );
 }

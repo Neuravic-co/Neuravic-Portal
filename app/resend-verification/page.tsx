@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmailRequestForm } from "@/components/email-request-form";
+import { AuthHead } from "@/components/auth/auth-head";
+import { EmailRequestForm } from "@/components/auth/email-request-form";
+import { getI18n } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Confirm your email" };
+export const metadata: Metadata = { title: "Resend confirmation" };
 
-export default function ResendVerificationPage() {
+export default async function ResendVerificationPage() {
+  const { t } = await getI18n();
   return (
     <>
-      <p className="page-head__eyebrow">Almost there</p>
-      <h1 className="auth__heading">Send a new confirmation link</h1>
-      <p className="auth__lead">Enter the email you signed up with and we will send the link again.</p>
-      <EmailRequestForm kind="verify" button="Send confirmation link" />
-      <p className="auth__switch">
-        Already confirmed? <Link href="/login">Sign in</Link>
-      </p>
+      <AuthHead title={t.resendTitle} sub={t.resendSub} />
+      <EmailRequestForm kind="verify" />
+      <Link href="/login" className="btn-2 auth-switch">
+        {t.backToSignIn}
+      </Link>
     </>
   );
 }

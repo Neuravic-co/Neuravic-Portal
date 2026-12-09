@@ -13,10 +13,10 @@ export function proxy(request: NextRequest) {
     "default-src 'self'",
     // React uses eval for debugging information in development only.
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
-    // Typekit serves the brand fonts; the progress bar uses an inline style attribute, so styles cannot use a nonce.
-    "style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net",
-    "font-src 'self' https://use.typekit.net https://p.typekit.net",
-    "img-src 'self' data: blob: https://p.typekit.net",
+    // Fonts are self-hosted by next/font. Components set inline style attributes, which cannot carry a nonce.
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
+    "img-src 'self' data: blob:",
     "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

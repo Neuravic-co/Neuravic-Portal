@@ -1,0 +1,55 @@
+/* Colours and type for the light and dark themes. The theme is set on <html data-theme>. */
+:root {
+  --bad-bg: #fee4e2;
+  --bad-fg: #b42318;
+  --warn-bg: #fef0c7;
+  --warn-fg: #93370d;
+  --ok-bg: #dcfce7;
+  --ok-fg: #166534;
+  --bg: #ffffff;
+  --surface: #eef2ff;
+  --tile: #f4f7ff;
+  --ink: #0b0f1f;
+  --muted: #5a5f6e;
+  --line: #e2e8fa;
+  --field: #c9d3f5;
+  --blue: #365bff;
+  --chip: #ffffff;
+  --hero-line: #26346e;
+
+  /* Fixed brand colours used on the dark navy panels in both themes. */
+  --navy: #070a12;
+  --navy-2: #0b122a;
+  --navy-line: #1a2140;
+  --periwinkle: #6f8bff;
+  --mist: #c9d3f5;
+  --mist-2: #c5d2ff;
+  --navy-glow: radial-gradient(120% 90% at 90% 0%, #12205e 0%, #0a1128 50%, #070a12 100%);
+
+  --font-sans: var(--nf-inter), var(--nf-arabic), system-ui, sans-serif;
+  /* Headings: Space Grotesk, falling back to the Arabic face for Arabic text. */
+  --font-display: var(--nf-grotesk), var(--nf-arabic), sans-serif;
+  /* Numbers and the wordmark. */
+  --font-grotesk: var(--nf-grotesk), sans-serif;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --ok-bg: #12351f;
+  --ok-fg: #86efac;
+  --bad-bg: #4a1c1c;
+  --bad-fg: #fda29b;
+  --warn-bg: #4a3a12;
+  --warn-fg: #fec84b;
+  --bg: #070a12;
+  --surface: #0b122a;
+  --tile: #090e1c;
+  --ink: #e8eaf6;
+  --muted: #93959b;
+  --line: #1a2140;
+  --field: #2a3560;
+  --blue: #7c93ff;
+  --chip: #0b122a;
+  color-scheme: dark;
+}

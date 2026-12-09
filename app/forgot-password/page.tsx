@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmailRequestForm } from "@/components/email-request-form";
+import { AuthHead } from "@/components/auth/auth-head";
+import { EmailRequestForm } from "@/components/auth/email-request-form";
+import { getI18n } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "Forgot password" };
 
-export default function ForgotPasswordPage() {
+export default async function ForgotPasswordPage() {
+  const { t } = await getI18n();
   return (
     <>
-      <p className="page-head__eyebrow">Account recovery</p>
-      <h1 className="auth__heading">Reset your password</h1>
-      <p className="auth__lead">Enter your work email and we will send you a link to choose a new password.</p>
-      <EmailRequestForm kind="reset" button="Send reset link" />
-      <p className="auth__switch">
-        Remembered it? <Link href="/login">Sign in</Link>
-      </p>
+      <AuthHead title={t.forgotTitle} sub={t.forgotSub} />
+      <EmailRequestForm kind="reset" />
+      <Link href="/login" className="btn-2 auth-switch">
+        {t.backToSignIn}
+      </Link>
     </>
   );
 }

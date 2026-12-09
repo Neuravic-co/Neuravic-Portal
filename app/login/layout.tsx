@@ -1,1 +1,1 @@
-export { default } from "@/components/auth-layout";
+export { default } from "@/components/layout/auth-layout";

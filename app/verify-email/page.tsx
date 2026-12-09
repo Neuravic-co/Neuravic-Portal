@@ -1,34 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AuthHead } from "@/components/auth/auth-head";
+import { Notice } from "@/components/ui/form-fields";
 import { findToken } from "@/lib/auth/email-tokens";
+import { getI18n } from "@/lib/i18n/server";
 import { VerifyForm } from "./verify-form";
 
 export const metadata: Metadata = { title: "Confirm your email", robots: { index: false } };
 
 export default async function VerifyEmailPage({ searchParams }: { searchParams: Promise<{ token?: string | string[] }> }) {
   const { token } = await searchParams;
+  const { t } = await getI18n();
   const value = typeof token === "string" ? token : "";
   const valid = findToken(value, "verify") !== null;
 
-  return (
+  return valid ? (
     <>
-      <p className="page-head__eyebrow">Almost there</p>
-      <h1 className="auth__heading">Confirm your email</h1>
-      {valid ? (
-        <>
-          <p className="auth__lead">Press the button to confirm this address and finish setting up your account.</p>
-          <VerifyForm token={value} />
-        </>
-      ) : (
-        <>
-          <p className="alert alert--error" role="alert">
-            This link is invalid or has expired.
-          </p>
-          <p className="auth__switch">
-            <Link href="/resend-verification">Send a new confirmation link</Link>
-          </p>
-        </>
-      )}
+      <AuthHead title={t.verifyTitle} sub={t.verifySub} />
+      <VerifyForm token={value} />
+    </>
+  ) : (
+    <>
+      <AuthHead title={t.verifyTitle} />
+      <Notice tone="bad">{t.linkInvalid}</Notice>
+      <Link href="/resend-verification" className="btn-2 auth-switch">
+        {t.resendLink}
+      </Link>
     </>
   );
 }
