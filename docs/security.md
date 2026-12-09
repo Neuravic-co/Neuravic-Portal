@@ -1,6 +1,6 @@
 # Security
 
-For reporting a vulnerability see the root [SECURITY.md](../SECURITY.md). This page explains the design.
+For reporting a vulnerability see the root [.github/SECURITY.md](../.github/SECURITY.md). This page explains the design.
 
 ## What is protected
 
@@ -33,7 +33,7 @@ teams. The portal is internal; it is not meant to be indexed (`robots: noindex`)
 
 ## HTTP headers
 
-Set in [`next.config.ts`](../next.config.ts):
+Set in [`nfe/next.config.ts`](../nfe/next.config.ts):
 
 | Header | Value |
 | --- | --- |
@@ -49,7 +49,7 @@ Set in [`next.config.ts`](../next.config.ts):
 
 ## Content Security Policy
 
-Built per request in [`proxy.ts`](../proxy.ts) with a fresh nonce:
+Built per request in [`nfe/proxy.ts`](../nfe/proxy.ts) with a fresh nonce:
 
 ```
 default-src 'self'

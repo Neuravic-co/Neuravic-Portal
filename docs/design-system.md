@@ -1,8 +1,8 @@
 # Design system
 
 The portal follows the Neuravic design file: white and pale-indigo surfaces, one strong blue, navy panels for emphasis,
-rounded cards and pill-shaped controls. All styling is hand-written CSS in [`styles/`](../styles), imported by
-[`app/globals.css`](../app/globals.css) in this order:
+rounded cards and pill-shaped controls. All styling is hand-written CSS in [`nfe/styles/`](../nfe/styles), imported by
+[`nfe/app/globals.css`](../nfe/app/globals.css) in this order:
 
 | File | Holds |
 | --- | --- |
@@ -47,12 +47,12 @@ Fonts are loaded with `next/font/google` and self-hosted at build time:
 | Component | Classes | Notes |
 | --- | --- | --- |
 | Buttons | `.btn`, `.btn-2`, `--sm`, `--xs`, `--row`, `--wide`, `--danger`, `.link-btn`, `.close-btn` | `.btn` is the blue pill, `.btn-2` the outlined one |
-| Fields | `.lbl`, `.fld`, `.field-title`, `.field-error`, `.field-hint`, `.password` | `components/ui/form-fields.tsx` builds labelled fields with errors |
+| Fields | `.lbl`, `.fld`, `.field-title`, `.field-error`, `.field-hint`, `.password` | `nfe/components/ui/form-fields.tsx` builds labelled fields with errors |
 | Notices | `.notice`, `--ok`, `--warn`, `--bad`, `--sm`, `--plain`, `.callout`, `.empty` | `FormAlert` shows a form's result |
-| Tabs | `.seg`, `.seg-sm`, `--rounded` | `components/ui/segmented.tsx`; links with `aria-current="page"` |
+| Tabs | `.seg`, `.seg-sm`, `--rounded` | `nfe/components/ui/segmented.tsx`; links with `aria-current="page"` |
 | Chips | `.chip-row`, `.chip` | Filters and the account menu's language and theme |
 | Cards | `.tcard`, `--row`, `--roomy`, `--spacious`, `.tool`, `.band` | `.band` is the pale header block at the top of each section |
-| Figures | `.stat`, `.figure`, `--outlined`, `.ring` | `components/ui/progress-ring.tsx` draws the rings |
+| Figures | `.stat`, `.figure`, `--outlined`, `.ring` | `nfe/components/ui/progress-ring.tsx` draws the rings |
 | Lists | `.kv`, `.kv-grid`, `.line-item`, `.step`, `.trow`, `.thead`, `.tbl` | Label and value rows, rows with an action, numbered steps, tables |
 | Marks | `.pill`, `.tag`, `.tone-*`, `.swatch`, `.dot`, `.avatar`, `.icon-tile`, `.logo-tile` | Status, categories, initials and brand logos |
 | Layout | `.col`, `.row-wrap`, `.grid`, `--2` to `--5`, `.main-col`, `.side-col`, `.gap-*`, `.center` | Flex and grid helpers used across pages |

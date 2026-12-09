@@ -1,9 +1,9 @@
 # Authentication and email
 
-Code: [`actions/auth.ts`](../actions/auth.ts), [`actions/email.ts`](../actions/email.ts),
-[`lib/auth/session.ts`](../lib/auth/session.ts), [`lib/auth/email-tokens.ts`](../lib/auth/email-tokens.ts), [`lib/email/mail.ts`](../lib/email/mail.ts),
-[`lib/auth/password-hash.ts`](../lib/auth/password-hash.ts), [`lib/auth/password-policy.ts`](../lib/auth/password-policy.ts),
-[`lib/auth/rate-limit.ts`](../lib/auth/rate-limit.ts), [`lib/auth/client-key.ts`](../lib/auth/client-key.ts).
+Code: [`nbe/actions/auth.ts`](../nbe/actions/auth.ts), [`nbe/actions/email.ts`](../nbe/actions/email.ts),
+[`nbe/auth/session.ts`](../nbe/auth/session.ts), [`nbe/auth/email-tokens.ts`](../nbe/auth/email-tokens.ts), [`nbe/email/mail.ts`](../nbe/email/mail.ts),
+[`nbe/auth/password-hash.ts`](../nbe/auth/password-hash.ts), [`nbe/auth/password-policy.ts`](../nbe/auth/password-policy.ts),
+[`nbe/auth/rate-limit.ts`](../nbe/auth/rate-limit.ts), [`nbe/auth/client-key.ts`](../nbe/auth/client-key.ts).
 
 ## Modes
 
@@ -130,12 +130,12 @@ Only set `PORTAL_TRUST_PROXY` behind a proxy that overwrites `X-Forwarded-For`.
 
 ## Email content
 
-Plain text only, three templates in `lib/email/mail.ts`: confirm your address, reset your password, and "someone tried to
+Plain text only, three templates in `nbe/email/mail.ts`: confirm your address, reset your password, and "someone tried to
 register this address". Links are built from `PORTAL_BASE_URL`, never from request headers. Subjects have line breaks
 removed to block header injection. `sendMail` returns false and logs on failure instead of throwing, so a mail outage
 cannot break sign-up. Timeouts: 10 s connect, 10 s greeting, 20 s socket.
 
-For development run Mailpit (`docker compose up -d mailpit`), set `SMTP_HOST=127.0.0.1
+For development run Mailpit (`npm run docker:mail`), set `SMTP_HOST=127.0.0.1
 SMTP_PORT=1025`, and read mail at <http://localhost:8025>. For production use a provider (Resend, Postmark, Amazon
 SES) with `SMTP_REQUIRE_TLS=true`.
 

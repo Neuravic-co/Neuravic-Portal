@@ -4,11 +4,11 @@
 
 | Layer | Choice | Notes |
 | --- | --- | --- |
-| Framework | Next.js 16 (App Router), React 19 | `output: "standalone"` for a small Docker image. This Next.js has breaking changes; see `AGENTS.md` and `node_modules/next/dist/docs/` before changing framework-level code. |
+| Framework | Next.js 16 (App Router), React 19 | `output: "standalone"` for a small Docker image. This Next.js has breaking changes; see `CLAUDE.md` and `node_modules/next/dist/docs/` before changing framework-level code. |
 | Language | TypeScript 6 | Strict; checked with `npm run typecheck`. |
 | Data | SQLite via built-in `node:sqlite` | No ORM, no driver dependency. Needs Node 22.18 or newer. |
-| Styling | Hand-written CSS in `styles/`, imported by `app/globals.css` | No CSS framework. Tokens are CSS custom properties. |
-| Icons | Inline SVG paths (`components/ui/icon.tsx`); brand logos from `simple-icons` | No icon library. |
+| Styling | Hand-written CSS in `nfe/styles/`, imported by `nfe/app/globals.css` | No CSS framework. Tokens are CSS custom properties. |
+| Icons | Inline SVG paths (`nfe/components/ui/icon.tsx`); brand logos from `simple-icons` | No icon library. |
 | Fonts | `next/font/google`: Inter, Space Grotesk, Noto Sans Arabic | Self-hosted at build time, so the CSP allows fonts from `'self'` only. |
 | Email | `nodemailer` | Optional; enabled by `SMTP_HOST`. |
 | Tests | `node --test` (unit and database), Playwright (browser) | See [development.md](development.md). |
@@ -16,32 +16,43 @@
 ## Folder layout
 
 ```
-app/                 Routes only; one folder per URL, no route groups
-  login/ signup/ …   Public pages (sign-in, sign-up, email confirmation, password reset)
-  overview/ pims/ tools/ benefits/ support/ calendar/ teams/
+nfe/                 Frontend: the Next.js app
+  app/               Routes only; one folder per URL, no route groups
+    login/ signup/ … Public pages (sign-in, sign-up, email confirmation, password reset)
+    overview/ pims/ tools/ benefits/ support/ calendar/ teams/
                      Signed-in sections; each has a layout.tsx that wraps it in the portal shell
-  api/               Route handlers: health, contract documents, medical card
-  globals.css        Imports the files in styles/ in order
-  layout.tsx         Root layout: fonts, language and direction, theme cookie
-actions/             Server Actions, one file per area (auth, email, profile, pims, tools, support, leaves, teams)
-components/
-  layout/            Portal shell: header, navigation, account menu, footer, sign-in layout
-  ui/                Shared pieces: form fields, segmented tabs, icons, logo tiles, progress ring
-  auth/ overview/ pims/ tools/ support/ calendar/ teams/
+    api/             Route handlers: health, contract documents, medical card
+    globals.css      Imports the files in nfe/styles/ in order
+    layout.tsx       Root layout: fonts, language and direction, theme cookie
+  components/
+    layout/          Portal shell: header, navigation, account menu, footer, sign-in layout
+    ui/              Shared pieces: form fields, segmented tabs, icons, logo tiles, progress ring
+    auth/ overview/ pims/ tools/ support/ calendar/ teams/
                      Components used by one section
-lib/
+  i18n/provider.tsx  Hands the dictionary and preferences to client components
+  styles/            tokens, base, ui, layout, then one file per section
+  public/            Static files (logo)
+  proxy.ts           Per-request Content Security Policy with a nonce
+  next.config.ts     Standalone output, security headers, repository root for tracing
+nbe/                 Backend: everything that runs on the server
+  actions/           Server Actions, one file per area (auth, email, profile, pims, tools, support, leaves, teams)
   auth/              Sessions, password hashing and policy, roles, rate limits, email tokens
-  db/                Connection, schema and migrations, reference data
-  services/          Database reads and writes per area (profile, leaves, teams, tickets, …)
+  email/             Mail sending and the three templates
+  services/          Database reads and writes per area (profile, leaves, teams, tickets, audit, …)
+  rules/             Plain logic: calendar, leave rules, org chart views
   data/              Fixed lists: holidays, IT toolkit, external portals, contract documents, brand logos
-  i18n/              English and Arabic copy, and helpers for server and client components
-  calendar.ts, leave-rules.ts, org.ts, format.ts, form.ts …
-                     Plain logic shared by pages, forms and actions
-styles/              tokens, base, ui, layout, then one file per section
-proxy.ts             Per-request Content Security Policy with a nonce
-tests/ e2e/          Unit and database tests; Playwright browser tests
+  i18n/              English and Arabic copy, and the server-side helpers
+  utils/             Form parsing and formatting
+database/            SQLite connection, schema and migrations, reference data
+test/
+  unit/              Unit and database tests (node --test)
+  e2e/               Playwright browser tests
+  playwright.config.ts
+deployment/          Dockerfile and docker-compose.yml (portal + Mailpit)
 scripts/             seed-demo.ts, smoke.mjs, e2e-server.mjs
 docs/                This documentation
+.claude/skills/      Project skills for Claude Code (clean-code)
+.github/             CI, CD, CodeQL, Dependabot, SECURITY.md
 ```
 
 Every signed-in page calls `requireUser()` itself (or through its section header), so a page cannot be reached
@@ -51,20 +62,20 @@ without a session. The section `layout.tsx` files only add the portal shell.
 
 ```mermaid
 flowchart LR
-  B[Browser] --> P[proxy.ts<br/>CSP + nonce]
+  B[Browser] --> P[nfe/proxy.ts<br/>CSP + nonce]
   P --> R{Public page?}
   R -->|yes| A[Sign-in pages]
   R -->|no| L[page: requireUser]
   L -->|no session| X[redirect /login]
   L -->|session| S[Server component<br/>reads SQLite]
   S --> C[Client components<br/>forms, org chart]
-  C -->|Server Action| ACT[actions/*<br/>validate, authorise, write]
+  C -->|Server Action| ACT[nbe/actions/*<br/>validate, authorise, write]
   ACT --> DB[(SQLite)]
   S --> DB
 ```
 
-- **Reads** happen in server components, directly through `lib/services/*` functions that run SQL.
-- **Writes** are Server Actions (`"use server"`). Each one parses the form with helpers in `lib/form.ts`, checks the
+- **Reads** happen in server components, directly through `nbe/services/*` functions that run SQL.
+- **Writes** are Server Actions (`"use server"`). Each one parses the form with helpers in `nbe/utils/form.ts`, checks the
   caller's role, validates input, writes inside a transaction where more than one statement is involved, records an
   audit entry for sensitive changes, then redirects or revalidates.
 - **Forms** use `useActionState` with a `FormState` (`error`, `success`, `fieldErrors`, `values`) so a failed submit
@@ -87,9 +98,9 @@ and React cannot serialise them.
 | `node:sqlite` instead of an ORM | Fewer dependencies, SQL is visible and bound-parameter only | Hand-written queries and migrations |
 | Sessions in the database | Can revoke any session (password change signs out others) | One query per request, cached for the request with `cache()` |
 | Rate limits in the database | Survive restarts; shared by every process on the same file | Writes on every attempt, swept periodically and capped at 50,000 rows |
-| Fixed content in `lib/data/` | Reviewable, typed, no CMS to run | A content change is a code change |
+| Fixed content in `nbe/data/` | Reviewable, typed, no CMS to run | A content change is a code change |
 | Hand-written CSS with tokens | Matches the main site exactly; small payload | No utility classes; discipline needed to reuse tokens |
-| CSP via `proxy.ts` | A fresh nonce per request blocks injected scripts | Pages cannot be statically cached |
+| CSP via `nfe/proxy.ts` | A fresh nonce per request blocks injected scripts | Pages cannot be statically cached |
 | First account becomes admin | Someone must hand out roles on a new install | Sign-up is closed in production until configured so a stranger cannot claim it |
 
 ## Configuration surface

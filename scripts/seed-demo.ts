@@ -5,8 +5,8 @@
  * Every demo account uses the password in DEMO_PASSWORD (default below). Sign in as zeyad.wael@neuravic.com (admin)
  * or mohamed.abssam@neuravic.com (member).
  */
-import { db, transaction } from "../lib/db/index.ts";
-import { hashPassword } from "../lib/auth/password-hash.ts";
+import { db, transaction } from "../database/index.ts";
+import { hashPassword } from "../nbe/auth/password-hash.ts";
 
 if (process.env.NODE_ENV === "production") {
   console.error("seed-demo is for development databases only.");

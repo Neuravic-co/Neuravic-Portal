@@ -9,7 +9,7 @@ rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });
 
 const port = process.env.E2E_PORT ?? "5180";
-const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", port], {
+const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "nfe", "-p", port], {
   stdio: "inherit",
   env: {
     ...process.env,

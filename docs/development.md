@@ -11,10 +11,10 @@ npm run dev          # http://localhost:5174
 
 The first run creates `data/portal.db`. The first account you create becomes admin. `npm run seed:demo` fills a
 development database with sample people, teams and records (see the README for the demo sign-ins). For email flows start Mailpit
-(`docker compose up -d mailpit`) and set `SMTP_HOST=127.0.0.1 SMTP_PORT=1025` in `.env`.
+(`npm run docker:mail`) and set `SMTP_HOST=127.0.0.1 SMTP_PORT=1025` in `.env`.
 
 > This project uses a Next.js version with breaking changes. Before changing framework-level code, read the relevant
-> guide in `node_modules/next/dist/docs/` and heed deprecation notices (see `AGENTS.md`).
+> guide in `node_modules/next/dist/docs/` and heed deprecation notices (see `CLAUDE.md`).
 
 ## Scripts
 
@@ -27,37 +27,40 @@ development database with sample people, teams and records (see the README for t
 | `npm test` | Unit and database tests with `node --test` |
 | `npm run test:e2e` | Playwright browser tests (needs `npx playwright install chromium` once, and a build first) |
 | `npm run seed:demo` | Sample data for a development database; refuses to run in production |
+| `npm run docker:up` / `docker:down` | Build and start, or stop, the portal and Mailpit in Docker |
+| `npm run docker:mail` | Start only Mailpit, for email flows during `npm run dev` |
 | `npm run smoke` | HTTP checks against a running server: health, headers, CSP nonce, redirects |
 
 ## Tests
 
 | Where | Covers |
 | --- | --- |
-| `tests/db.test.ts` | Schema, migrations, transactions |
-| `tests/password-hash.test.ts`, `password-policy.test.ts` | Hashing, cost upgrades, policy rules |
-| `tests/rate-limit.test.ts` | Windows, limits, sweeping |
-| `tests/email-tokens.test.ts` | Single use, expiry, purpose |
-| `tests/mail.test.ts` | Templates, base URL, header safety |
-| `tests/roles.test.ts`, `team.test.ts` | Permissions and team queries |
-| `tests/form.test.ts` | Form parsing helpers |
-| `e2e/auth.spec.ts` | Sign-up, confirmation and reset emails (read from Mailpit), sign-in, sign-out, themes |
+| `test/unit/db.test.ts` | Schema, migrations, transactions |
+| `test/unit/password-hash.test.ts`, `password-policy.test.ts` | Hashing, cost upgrades, policy rules |
+| `test/unit/rate-limit.test.ts` | Windows, limits, sweeping |
+| `test/unit/email-tokens.test.ts` | Single use, expiry, purpose |
+| `test/unit/mail.test.ts` | Templates, base URL, header safety |
+| `test/unit/roles.test.ts`, `team.test.ts` | Permissions and team queries |
+| `test/unit/form.test.ts` | Form parsing helpers |
+| `test/e2e/auth.spec.ts` | Sign-up, confirmation and reset emails (read from Mailpit), sign-in, sign-out, themes |
 
 Unit tests run with `--conditions=react-server` so `server-only` modules import cleanly, and use a temporary database.
 Browser tests use `scripts/e2e-server.mjs` with an empty database on port 5180, one worker (they share a rate limiter).
 
 ## Conventions
 
-- **TypeScript everywhere**, strict. Relative imports inside `lib/` use `.ts` extensions so tests run without a
-  bundler; app code uses the `@/` alias.
+- **TypeScript everywhere**, strict. Relative imports inside `nbe/` and `database/` use `.ts` extensions so tests run
+  without a bundler. Elsewhere use the aliases `@nfe/*`, `@nbe/*` and `@database`.
+- **Frontend and backend stay apart.** `nfe/` renders; `nbe/` decides and stores. `nbe/` never imports from `nfe/`.
 - **`import "server-only"`** at the top of anything that touches the database, secrets or cookies.
-- **Mutations are Server Actions** in `actions/`. Pattern: parse with `lib/form.ts` helpers, check role, validate,
+- **Mutations are Server Actions** in `nbe/actions/`. Pattern: parse with `nbe/utils/form.ts` helpers, check role, validate,
   write (in a `transaction` when needed), `audit()` if sensitive, then `redirect` or `revalidatePath`.
 - **Never trust the UI.** Re-check permissions in the action even if the button is hidden.
 - **Bound parameters only** in SQL.
 - **Copy database rows** (`{ ...row }`) before passing them to client components.
 - **Comments say why**, not what. Keep user-facing copy short and plain.
 - **Tokens, not colours**: see [design-system.md](design-system.md).
-- **Copy in both languages.** Every string a person sees lives in `lib/i18n/en.ts` and `lib/i18n/ar.ts`; the types make
+- **Copy in both languages.** Every string a person sees lives in `nbe/i18n/en.ts` and `nbe/i18n/ar.ts`; the types make
   a key missing from Arabic a compile error.
 - **State in the URL.** Tabs, filters and selections are query parameters or routes, not client state.
 - Formatting follows `.editorconfig`.
@@ -66,11 +69,11 @@ Browser tests use `scripts/e2e-server.mjs` with an empty database on port 5180, 
 
 ### A new page
 
-1. Create `app/<section>/<name>/page.tsx`. Call `requireUser()` at the top (directly or through the section's header
-   component); a new section also needs a `layout.tsx` that re-exports `@/components/layout/portal-layout`.
-2. For a new section, add it to `SECTIONS` in `components/layout/main-nav.tsx` and `nav` in both dictionaries.
-3. Reuse the classes in `styles/ui.css`; put section-only styles in `styles/<section>.css` and import it from
-   `app/globals.css`.
+1. Create `nfe/app/<section>/<name>/page.tsx`. Call `requireUser()` at the top (directly or through the section's header
+   component); a new section also needs a `layout.tsx` that re-exports `@nfe/components/layout/portal-layout`.
+2. For a new section, add it to `SECTIONS` in `nfe/components/layout/main-nav.tsx` and `nav` in both dictionaries.
+3. Reuse the classes in `nfe/styles/ui.css`; put section-only styles in `nfe/styles/<section>.css` and import it from
+   `nfe/app/globals.css`.
 4. Document it in [pages.md](pages.md).
 
 ### A new table or column
@@ -79,7 +82,7 @@ See [Migrations](data-model.md#migrations). Add a test.
 
 ### A new holiday or toolkit entry
 
-Edit the typed lists in `lib/data/holidays.ts` or `lib/data/it-toolkit.ts`. Holidays that depend on the moon
+Edit the typed lists in `nbe/data/holidays.ts` or `nbe/data/it-toolkit.ts`. Holidays that depend on the moon
 sighting are marked as expected. Tools are added from `/tools/new` by an admin or manager.
 
 ### A new setting

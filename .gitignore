@@ -14,7 +14,7 @@
 /coverage
 
 # next.js
-/.next/
+.next/
 /out/
 
 # misc
@@ -45,8 +45,8 @@ next-env.d.ts
 # Local database
 /data/
 
-# Written by `next dev`; not part of the project
-/AGENTS.md
+# Written by `next dev`; not part of the project (CLAUDE.md is)
+AGENTS.md
 
 # Secrets and keys: never commit these
 *.key
@@ -84,7 +84,9 @@ desktop.ini
 # Caches and tool state
 .eslintcache
 .turbo/
-.claude/
+# Claude Code: share the project skills, keep personal settings local
+.claude/*
+!.claude/skills/
 *.tmp
 *.swp
 .cache/

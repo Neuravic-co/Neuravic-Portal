@@ -12,12 +12,28 @@ do the job.
 | --- | --- |
 | Framework | Next.js 16 (App Router, Server Actions) with React 19 |
 | Language | TypeScript |
-| Styling | Plain CSS in `styles/`, with design tokens as CSS variables |
+| Styling | Plain CSS in `nfe/styles/`, with design tokens as CSS variables |
 | Database | SQLite, built into Node (`node:sqlite`) |
 | Email | nodemailer (Mailpit for testing) |
 | Logos | simple-icons |
 | Checks | ESLint, `node --test`, Playwright |
-| Running it | Docker: one `Dockerfile` and one `docker-compose.yml` |
+| Running it | Docker: one `deployment/Dockerfile` and one `deployment/docker-compose.yml` |
+
+## Folders
+
+| Folder | What is in it |
+| --- | --- |
+| `nfe/` | Frontend: the Next.js app (routes, components, styles, public files) |
+| `nbe/` | Backend: Server Actions, auth, services, business rules, email, copy in both languages |
+| `database/` | SQLite connection, schema, migrations and reference data |
+| `test/` | Unit and database tests (`test/unit`) and browser tests (`test/e2e`) |
+| `deployment/` | `Dockerfile` and `docker-compose.yml` |
+| `scripts/` | Demo seed, smoke test, browser-test server |
+| `docs/` | How the portal works, in detail |
+| `.claude/skills/` | Project skills for Claude Code |
+
+Imports use `@nfe/*`, `@nbe/*` and `@database`. The backend never imports from the frontend. See
+[docs/architecture.md](docs/architecture.md) for the full layout.
 
 ## Pages
 
@@ -79,7 +95,7 @@ Email is switched on by setting `SMTP_HOST` (see `.env.example`). With it on:
 - In production, sign-up from an allowed domain stays closed until email is set up (or `PORTAL_ALLOW_UNVERIFIED_EMAIL=true`).
   Accounts that existed before this feature count as confirmed.
 
-For development, `docker compose up -d mailpit` starts [Mailpit](https://mailpit.axllent.org), a test
+For development, `npm run docker:mail` starts [Mailpit](https://mailpit.axllent.org), a test
 mail server (it replaces MailHog, which is no longer maintained). Use `SMTP_HOST=127.0.0.1 SMTP_PORT=1025` and read mail
 at http://localhost:8025. CI runs Mailpit too, and the browser tests read the confirmation and reset emails from it.
 For production use a provider such as Resend, Postmark or Amazon SES with `SMTP_REQUIRE_TLS=true`.
@@ -97,24 +113,24 @@ hidden in the page.
 
 ## Content
 
-Fixed lists live in `lib/data/`: `holidays.ts` (2027; lunar holidays are marked as expected), `it-toolkit.ts`,
+Fixed lists live in `nbe/data/`: `holidays.ts` (2027; lunar holidays are marked as expected), `it-toolkit.ts`,
 `external-portals.ts`, `contract-documents.ts` and `brand-logos.ts`. Tools and benefits are rows in the database,
 so admins can add tools from the portal. Logos come from [Simple Icons](https://simpleicons.org); anything without one
-shows a lettered tile. Copy for both languages is in `lib/i18n/en.ts` and `lib/i18n/ar.ts`.
+shows a lettered tile. Copy for both languages is in `nbe/i18n/en.ts` and `nbe/i18n/ar.ts`.
 
 ## Deploy
 
 ```bash
-docker compose up -d --build   # portal on 127.0.0.1:5174, test mail inbox on 127.0.0.1:8025
+npm run docker:up   # portal on 127.0.0.1:5174, test mail inbox on 127.0.0.1:8025
 ```
 
-In production, remove the `mailpit` service and its two SMTP lines from `docker-compose.yml`, put your mail provider
+In production, remove the `mailpit` service and its two SMTP lines from `deployment/docker-compose.yml`, put your mail provider
 in `.env`, and put an HTTPS reverse proxy in front.
 
 The image is multi-stage, runs as a non-root user on a read-only filesystem, keeps data in the `portal-data` volume and
 has a health check on `/api/health`. Copy `.env.example` to `.env` first and set the sign-up variables. GitHub Actions
 (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build, `npm audit` and a Docker build on every pull request;
-Dependabot proposes weekly updates. See `SECURITY.md`.
+Dependabot proposes weekly updates. See `.github/SECURITY.md`.
 
 ## Documentation
 

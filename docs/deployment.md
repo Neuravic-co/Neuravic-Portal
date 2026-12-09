@@ -28,19 +28,19 @@ defaults and a stricter CSP.
 
 ```bash
 cp .env.example .env        # edit it
-docker compose up -d --build
+npm run docker:up
 ```
 
 Serves on `127.0.0.1:5174`. Put an HTTPS reverse proxy (Caddy, nginx, Traefik, a cloud load balancer) in front.
 
-The image ([`Dockerfile`](../Dockerfile)):
+The image ([`deployment/Dockerfile`](../deployment/Dockerfile)):
 
 1. `deps`: `npm ci --ignore-scripts` with a build cache.
 2. `build`: `npm run build` (standalone output).
-3. `run`: Node 24 Alpine pinned by digest, non-root `portal` user, `/data` volume, health check, `node server.js`.
+3. `run`: Node 24 Alpine pinned by digest, non-root `portal` user, `/data` volume, health check, `node nfe/server.js`.
 
-[`docker-compose.yml`](../docker-compose.yml) adds a read-only root filesystem, tmpfs for `/tmp` and
-`/app/.next/cache`, dropped capabilities and `no-new-privileges`. Data lives in the `portal-data` volume.
+[`deployment/docker-compose.yml`](../deployment/docker-compose.yml) adds a read-only root filesystem, tmpfs for `/tmp` and
+`/app/nfe/.next/cache`, dropped capabilities and `no-new-privileges`. Data lives in the `portal-data` volume.
 
 ### Reverse proxy checklist
 
@@ -77,4 +77,4 @@ All Actions are pinned by commit digest with the version in a comment.
 
 ## Local development services
 
-The `mailpit` service in `docker-compose.yml` is a test mail server (SMTP on 1025, inbox on 8025), bound to `127.0.0.1`. Remove it in production and point `SMTP_*` at a real provider.
+The `mailpit` service in `deployment/docker-compose.yml` is a test mail server (SMTP on 1025, inbox on 8025), bound to `127.0.0.1`. Remove it in production and point `SMTP_*` at a real provider.

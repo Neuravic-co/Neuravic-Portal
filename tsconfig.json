@@ -24,8 +24,17 @@
       }
     ],
     "paths": {
-      "@/*": [
-        "./*"
+      "@nfe/*": [
+        "./nfe/*"
+      ],
+      "@nbe/*": [
+        "./nbe/*"
+      ],
+      "@database": [
+        "./database/index.ts"
+      ],
+      "@database/*": [
+        "./database/*"
       ]
     },
     "types": [
@@ -33,12 +42,12 @@
     ]
   },
   "include": [
-    "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "**/*.mts",
+    "nfe/next-env.d.ts",
+    "nfe/.next/types/**/*.ts",
+    "nfe/.next/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

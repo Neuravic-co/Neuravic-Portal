@@ -1,6 +1,6 @@
 # Pages
 
-The header navigation is defined in [`components/layout/main-nav.tsx`](../components/layout/main-nav.tsx). Each
+The header navigation is defined in [`nfe/components/layout/main-nav.tsx`](../nfe/components/layout/main-nav.tsx). Each
 signed-in section is a folder in `app/` with a `layout.tsx` that wraps it in the portal shell; tabs inside a section
 are real routes, so they can be linked to and work without JavaScript.
 
@@ -22,20 +22,20 @@ are real routes, so they can be linked to and work without JavaScript.
 
 | Route | Purpose | Data |
 | --- | --- | --- |
-| `/overview` | Greeting and live status; alerts (account status, password or tool access running out); the next holidays and the newest benefits | `users`, `tool_access`, `lib/data/holidays.ts`, `benefits` |
+| `/overview` | Greeting and live status; alerts (account status, password or tool access running out); the next holidays and the newest benefits | `users`, `tool_access`, `nbe/data/holidays.ts`, `benefits` |
 | `/pims` | Profile: personal and work details, bio, password change | `users`, `teams` |
 | `/pims/contract` | Contract terms, leave allowance and printable documents (`/api/documents/contract/[doc]`) | `contracts` |
 | `/pims/equipment` | Devices, phone line and tool accounts; request equipment (opens a hardware ticket) | `devices`, `phone_lines`, `tool_access` |
 | `/pims/civil-status` | Marital status, spouse and children, and uploaded certificates | `family_members`, `documents` |
 | `/pims/insurance` | Medical and life cover, the medical card (`/api/documents/medical-card`) and beneficiaries | `insurance_policies`, `beneficiaries` |
-| `/tools` | Every tool by licence (`?filter=open\|paid\|external`) and group (AI or other) | `tools`, `lib/data/external-portals.ts` |
+| `/tools` | Every tool by licence (`?filter=open\|paid\|external`) and group (AI or other) | `tools`, `nbe/data/external-portals.ts` |
 | `/tools/new` | Tools added recently, by month; admins and managers add tools here | `tools` |
 | `/benefits` | Partner offers, filtered by `?category=`, with how to redeem them | `benefits` |
 | `/support` | Quick fixes, how tickets work, and a ticket form | `tickets` |
 | `/support/issues` | The person's tickets; open ones can be closed | `tickets` |
-| `/support/toolkit` | The IT toolkit by category | `lib/data/it-toolkit.ts` |
+| `/support/toolkit` | The IT toolkit by category | `nbe/data/it-toolkit.ts` |
 | `/support/mobile` | Phone setup steps and what to do if a phone is lost | — |
-| `/calendar` | Holiday month grid (`?month=`, `?region=`, `?day=`), coming up, this month and the whole year | `lib/data/holidays.ts`, `leave_requests` |
+| `/calendar` | Holiday month grid (`?month=`, `?region=`, `?day=`), coming up, this month and the whole year | `nbe/data/holidays.ts`, `leave_requests` |
 | `/calendar/leaves` | Balances, the leave request form, the person's requests (and their team's pending ones for approvers) and the policy | `leave_requests` |
 | `/calendar/sick-leave` | Sick balance, the report form with a certificate upload, and history | `leave_requests` |
 | `/teams` | Team cards, entities and, for admins and managers, forms to add a person, create a team and move people | `entities`, `teams`, `team_members`, `users` |
@@ -50,7 +50,7 @@ Every Teams view takes `?q=` to search teams, people and emails.
 
 Holidays cover 2027 for the UAE (Dubai) and Egypt (Cairo); lunar holidays are marked **expected**. A leave request
 skips weekends, public holidays and days already taken. The rules live in
-[`lib/leave-rules.ts`](../lib/leave-rules.ts) and are shared by the forms (to preview a request) and the Server Actions
+[`nbe/rules/leave-rules.ts`](../nbe/rules/leave-rules.ts) and are shared by the forms (to preview a request) and the Server Actions
 (to check it again). Two sick days or more need a medical certificate (PDF, JPG or PNG, up to 5 MB).
 
 ### Teams

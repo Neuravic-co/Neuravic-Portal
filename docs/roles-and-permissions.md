@@ -1,6 +1,6 @@
 # Roles and permissions
 
-Roles are defined in [`lib/auth/roles.ts`](../lib/auth/roles.ts). Pages hide controls a person cannot use, but
+Roles are defined in [`nbe/auth/roles.ts`](../nbe/auth/roles.ts). Pages hide controls a person cannot use, but
 **every Server Action checks again on the server**.
 
 ## Roles
@@ -36,7 +36,7 @@ admins and managers; it is the check behind every row marked "Admin, Manager" be
 
 ## Adding a permission
 
-1. Add a helper next to `canManage` in `lib/auth/roles.ts` and test it in `tests/roles.test.ts`.
+1. Add a helper next to `canManage` in `nbe/auth/roles.ts` and test it in `test/unit/roles.test.ts`.
 2. Call it at the top of the Server Action and return an error when it fails.
 3. Use the same helper in the page to decide whether to show the control.
-4. Audit the action if it is sensitive (`lib/audit.ts`, then [data-model.md](data-model.md)).
+4. Audit the action if it is sensitive (`nbe/services/audit.ts`, then [data-model.md](data-model.md)).

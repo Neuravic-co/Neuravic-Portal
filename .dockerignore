@@ -1,6 +1,6 @@
 .git
 .github
-.next
+**/.next
 node_modules
 data
 .env*
@@ -11,5 +11,7 @@ data
 *.tsbuildinfo
 README.md
 docs
-Dockerfile
-docker-compose*.yml
+deployment
+test
+.claude
+CLAUDE.md

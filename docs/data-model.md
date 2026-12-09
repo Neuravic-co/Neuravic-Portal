@@ -1,7 +1,7 @@
 # Data model
 
 One SQLite file (default `data/portal.db`, or `PORTAL_DB_PATH`), opened once per server process in
-[`lib/db/index.ts`](../lib/db/index.ts). The schema is created with `CREATE TABLE IF NOT EXISTS` on first use, and `migrate()`
+[`database/index.ts`](../database/index.ts). The schema is created with `CREATE TABLE IF NOT EXISTS` on first use, and `migrate()`
 upgrades databases made by earlier versions.
 
 ## Entity relationships
@@ -90,7 +90,7 @@ erDiagram
 | `contracts`, `devices`, `phone_lines`, `tool_access` | PIMS contract and equipment records | One contract per person; tool access drives the overview's expiry alerts |
 | `family_members`, `insurance_policies`, `beneficiaries` | PIMS civil status and insurance | Spouse and children; medical and life policies; beneficiary shares |
 | `documents` | Uploaded family certificates | Stores the original name and the random stored name; the file sits in `uploads/` beside the database |
-| `tools`, `benefits` | Tools and Benefits catalogues | Reference rows are seeded on start (`lib/db/seed.ts`); admins and managers add tools |
+| `tools`, `benefits` | Tools and Benefits catalogues | Reference rows are seeded on start (`database/seed.ts`); admins and managers add tools |
 | `leave_requests` | Leave and sick-leave requests | `days` is a JSON array of dates; `certificate` is the stored name of a sick note |
 | `tickets` | Support tickets to IT | Shown as `IT-<id>` |
 | `email_tokens` | Single-use confirmation and reset links | One live token per user and purpose; SHA-256 only; 24 h (verify), 1 h (reset) |
@@ -127,7 +127,7 @@ confirmation, the PIMS profile fields, `marital_status`, `account_status`, `pass
 `teams.parent_id`), creates the indexes, and promotes the earliest account to admin if no admin exists.
 
 To change the schema: add the new column or table to `SCHEMA` for fresh databases, and add a guarded `ALTER TABLE`
-(check `PRAGMA table_info`) to `migrate()` for existing ones. Add a test in `tests/db.test.ts`.
+(check `PRAGMA table_info`) to `migrate()` for existing ones. Add a test in `test/unit/db.test.ts`.
 
 ## Transactions
 
@@ -137,8 +137,8 @@ team changes.
 
 ## Reading data
 
-Each area has its queries in `lib/services/` (for example `getOrganisation()` reads entities, teams and people in three
-queries, and `lib/org.ts` builds every Teams view from that). Rows are copied to plain objects before reaching client components.
+Each area has its queries in `nbe/services/` (for example `getOrganisation()` reads entities, teams and people in three
+queries, and `nbe/rules/org.ts` builds every Teams view from that). Rows are copied to plain objects before reaching client components.
 
 ## Backup and restore
 

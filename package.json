@@ -7,15 +7,18 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "dev": "next dev -p 5174",
-    "build": "next build",
-    "start": "next start -p 5174",
+    "dev": "next dev nfe -p 5174",
+    "build": "next build nfe",
+    "start": "next start nfe -p 5174",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --conditions=react-server --disable-warning=ExperimentalWarning --test \"tests/*.test.ts\"",
+    "test": "node --conditions=react-server --disable-warning=ExperimentalWarning --test \"test/unit/*.test.ts\"",
     "smoke": "node scripts/smoke.mjs",
-    "test:e2e": "playwright test",
-    "seed:demo": "node --conditions=react-server --disable-warning=ExperimentalWarning scripts/seed-demo.ts"
+    "test:e2e": "playwright test -c test/playwright.config.ts",
+    "seed:demo": "node --conditions=react-server --disable-warning=ExperimentalWarning scripts/seed-demo.ts",
+    "docker:up": "docker compose -f deployment/docker-compose.yml up -d --build",
+    "docker:down": "docker compose -f deployment/docker-compose.yml down",
+    "docker:mail": "docker compose -f deployment/docker-compose.yml up -d mailpit"
   },
   "dependencies": {
     "next": "^16.4.2",
