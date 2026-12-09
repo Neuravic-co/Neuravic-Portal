@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 process.env.PORTAL_DB_PATH = join(mkdtempSync(join(tmpdir(), "portal-db-")), "data", "test.db");
-const { db, transaction, databaseReady } = await import("../lib/db.ts");
+const { db, transaction, databaseReady } = await import("../lib/db/index.ts");
 const { audit } = await import("../lib/audit.ts");
 
 const addUser = (email: string) =>

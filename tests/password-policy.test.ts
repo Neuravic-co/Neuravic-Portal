@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { passwordProblem } from "../lib/password-policy.ts";
+import { passwordProblem } from "../lib/auth/password-policy.ts";
 
 test("rejects short passwords", () => {
   assert.match(passwordProblem("short1!") ?? "", /at least/);

@@ -3,7 +3,7 @@
 import { CornerDownLeft, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { HOME, MODULES } from "@/lib/nav";
+import { HOME, MODULES } from "@/lib/data/nav";
 
 const ITEMS = [HOME, ...MODULES];
 

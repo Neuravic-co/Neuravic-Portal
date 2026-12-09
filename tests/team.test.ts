@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 process.env.PORTAL_DB_PATH = join(mkdtempSync(join(tmpdir(), "portal-team-")), "team.db");
-const { db } = await import("../lib/db.ts");
-const { getHierarchy, getTeam, listPeople, listTeams, teamsFor } = await import("../lib/team.ts");
+const { db } = await import("../lib/db/index.ts");
+const { getHierarchy, getTeam, listPeople, listTeams, teamsFor } = await import("../lib/services/teams.ts");
 
 const person = (name: string) =>
   Number(

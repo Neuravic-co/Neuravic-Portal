@@ -1,4 +1,4 @@
-import { initials } from "@/lib/roles";
+import { initials } from "@/lib/auth/roles";
 
 export function AvatarStack({ names, total }: { names: string[]; total: number }) {
   const extra = total - names.length;

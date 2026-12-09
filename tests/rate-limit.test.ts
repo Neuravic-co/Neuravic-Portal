@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 process.env.PORTAL_DB_PATH = join(mkdtempSync(join(tmpdir(), "portal-rate-")), "data", "test.db");
-const { allowAttempt, clearAttempts } = await import("../lib/rate-limit.ts");
-const { db } = await import("../lib/db.ts");
+const { allowAttempt, clearAttempts } = await import("../lib/auth/rate-limit.ts");
+const { db } = await import("../lib/db/index.ts");
 
 test("allows up to the limit, then blocks", () => {
   for (let i = 0; i < 3; i++) assert.equal(allowAttempt("a", 3), true);

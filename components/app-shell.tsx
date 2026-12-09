@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LogOut, Menu, X } from "lucide-react";
-import { signOut } from "@/app/actions/auth";
+import { signOut } from "@/actions/auth";
 import { BrandMark } from "@/components/brand-mark";
 import { CommandPalette } from "@/components/command-palette";
 import { ThemeToggle, type Theme } from "@/components/theme-toggle";
-import { HOME, MODULES, type NavItem } from "@/lib/nav";
+import { HOME, MODULES, type NavItem } from "@/lib/data/nav";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);

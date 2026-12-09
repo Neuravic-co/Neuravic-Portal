@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 process.env.PORTAL_DB_PATH = join(mkdtempSync(join(tmpdir(), "portal-tokens-")), "data", "test.db");
-const { db } = await import("../lib/db.ts");
-const { consumeToken, createToken, findToken } = await import("../lib/email-tokens.ts");
+const { db } = await import("../lib/db/index.ts");
+const { consumeToken, createToken, findToken } = await import("../lib/auth/email-tokens.ts");
 
 const userId = Number(
   db().prepare("INSERT INTO users (employee_id, full_name, email, password_hash) VALUES ('NV-T', 'T', 't@example.com', 'x')").run().lastInsertRowid,

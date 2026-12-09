@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
-import { checkPassword, COST, hashPassword, scryptAsync, verifyPassword } from "../lib/password-hash.ts";
+import { checkPassword, COST, hashPassword, scryptAsync, verifyPassword } from "../lib/auth/password-hash.ts";
 
 test("hash stores its own cost and verifies the right password only", async () => {
   const hash = await hashPassword("correct horse battery staple");

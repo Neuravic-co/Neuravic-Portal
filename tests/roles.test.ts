@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asRole, canCreateTeams, canManageTeam } from "../lib/roles.ts";
+import { asRole, canCreateTeams, canManageTeam } from "../lib/auth/roles.ts";
 
 test("unknown roles fall back to member", () => {
   assert.equal(asRole("root"), "member");

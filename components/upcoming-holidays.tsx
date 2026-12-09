@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { formatDate, groupHolidays, REGIONS, toISODate, type Holiday } from "@/lib/holidays";
+import { formatDate, groupHolidays, REGIONS, toISODate, type Holiday } from "@/lib/data/holidays";
 
 const subscribe = () => () => {};
 

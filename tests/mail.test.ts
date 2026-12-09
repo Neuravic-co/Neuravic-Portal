@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const mail = await import("../lib/mail.ts");
+const mail = await import("../lib/email/mail.ts");
 
 test("mail is off until SMTP_HOST is set", () => {
   delete process.env.SMTP_HOST;

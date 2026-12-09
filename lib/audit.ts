@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "./db.ts";
+import { db } from "./db/index.ts";
 
 export type AuditAction =
   | "signup.admin"
