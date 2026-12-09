@@ -53,11 +53,18 @@ export type TeamRow = {
 
 const globalForDb = globalThis as unknown as { portalDb?: DatabaseSync };
 
+function databaseFile() {
+  const configured = process.env.PORTAL_DB_PATH;
+  return configured ? resolve(/*turbopackIgnore: true*/ configured) : join(process.cwd(), "data", "portal.db");
+}
+
+/** The folder holding the database; uploaded files are kept beside it. */
+export const dataDirectory = () => dirname(databaseFile());
+
 /** One SQLite file, opened once per server process. Set PORTAL_DB_PATH to move it. */
 export function db() {
   if (!globalForDb.portalDb) {
-    const configured = process.env.PORTAL_DB_PATH;
-    const file = configured ? resolve(/*turbopackIgnore: true*/ configured) : join(process.cwd(), "data", "portal.db");
+    const file = databaseFile();
     // The database holds password hashes, so keep it readable by the server's own user only.
     mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
     const database = new DatabaseSync(file);

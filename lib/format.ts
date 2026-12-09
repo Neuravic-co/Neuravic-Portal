@@ -39,3 +39,6 @@ export function splitName(name: string) {
 /** The stroke-dasharray for a ring of radius 26 filled to `fraction` (0–1). */
 export const RING = 163.4;
 export const ringDash = (fraction: number) => `${(RING * Math.max(0, Math.min(1, fraction))).toFixed(1)} ${RING}`;
+
+/** Makes text safe to place inside HTML or SVG markup. */
+export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

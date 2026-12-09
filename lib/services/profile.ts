@@ -24,13 +24,16 @@ export function saveMaritalStatus(userId: number, status: MaritalStatus) {
   db().prepare("UPDATE users SET marital_status = ? WHERE id = ?").run(status, userId);
 }
 
-/** The entity a person belongs to, through their first team. */
-export function entityOf(userId: number) {
+/** The team and entity a person belongs to, through their first team. Empty strings when they have no team yet. */
+export function placementOf(userId: number) {
   const row = db()
     .prepare(
-      `SELECT e.name FROM team_members m JOIN teams t ON t.id = m.team_id JOIN entities e ON e.id = t.entity_id
+      `SELECT t.name AS team, e.name AS entity FROM team_members m JOIN teams t ON t.id = m.team_id JOIN entities e ON e.id = t.entity_id
        WHERE m.user_id = ? ORDER BY m.added_at LIMIT 1`,
     )
-    .get(userId) as { name: string } | undefined;
-  return row?.name ?? "";
+    .get(userId) as { team: string; entity: string } | undefined;
+  return { team: row?.team ?? "", entity: row?.entity ?? "" };
 }
+
+/** A person's profile is complete once they have written a bio. */
+export const profileComplete = (user: { bio: string }) => user.bio.trim().length > 0;

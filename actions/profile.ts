@@ -3,45 +3,20 @@
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/audit";
 import { endOtherSessions, hashPassword, requireUser, verifyPassword } from "@/lib/auth/session";
+import { passwordProblem } from "@/lib/auth/password-policy";
+import { allowAttempt, clearAttempts } from "@/lib/auth/rate-limit";
 import { db } from "@/lib/db";
 import { secret, text, type FormState } from "@/lib/form";
-import { passwordProblem } from "@/lib/auth/password-policy";
-import { DEPARTMENTS, OFFICES } from "@/lib/data/profile";
-import { allowAttempt, clearAttempts } from "@/lib/auth/rate-limit";
+import { getI18n } from "@/lib/i18n/server";
+import { saveBio as storeBio } from "@/lib/services/profile";
 
-const PHONE_PATTERN = /^[+()\d\s-]{6,20}$/;
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
-export async function updateProfile(_previous: FormState, form: FormData): Promise<FormState> {
+export async function saveBio(_previous: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
-  const values = {
-    full_name: text(form, "full_name", 120),
-    job_title: text(form, "job_title", 120),
-    department: text(form, "department", 60),
-    office: text(form, "office", 20),
-    phone: text(form, "phone", 20),
-    start_date: text(form, "start_date", 10),
-    bio: text(form, "bio", 600),
-  };
-
-  const fieldErrors: Record<string, string> = {};
-  if (values.full_name.length < 2) fieldErrors.full_name = "Enter your full name.";
-  if (values.job_title.length < 2) fieldErrors.job_title = "Enter your job title.";
-  if (!DEPARTMENTS.includes(values.department)) fieldErrors.department = "Choose a department.";
-  if (!OFFICES.some((office) => office.id === values.office)) fieldErrors.office = "Choose an office.";
-  if (values.phone && !PHONE_PATTERN.test(values.phone)) fieldErrors.phone = "Use digits, spaces, + or -.";
-  if (values.start_date && !DATE_PATTERN.test(values.start_date)) fieldErrors.start_date = "Pick a valid date.";
-  if (Object.keys(fieldErrors).length > 0) return { fieldErrors, values };
-
-  db()
-    .prepare(
-      `UPDATE users SET full_name = ?, job_title = ?, department = ?, office = ?, phone = ?, start_date = ?, bio = ?
-       WHERE id = ?`,
-    )
-    .run(values.full_name, values.job_title, values.department, values.office, values.phone, values.start_date, values.bio, user.id);
-
+  const { t } = await getI18n();
+  const bio = text(form, "bio", 600);
+  storeBio(user.id, bio);
   revalidatePath("/", "layout");
-  return { success: "Your details are saved.", values };
+  return { success: t.saved, values: { bio } };
 }
 
 export async function changePassword(_previous: FormState, form: FormData): Promise<FormState> {
@@ -67,9 +42,12 @@ export async function changePassword(_previous: FormState, form: FormData): Prom
   }
   clearAttempts(`password-change:${user.id}`);
 
-  db().prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(await hashPassword(next), user.id);
+  db()
+    .prepare("UPDATE users SET password_hash = ?, password_changed_at = datetime('now') WHERE id = ?")
+    .run(await hashPassword(next), user.id);
   // A changed password must also end any session someone else may be holding.
   await endOtherSessions(user.id);
   audit(user, "password.changed");
+  revalidatePath("/", "layout");
   return { success: "Your password is changed." };
 }

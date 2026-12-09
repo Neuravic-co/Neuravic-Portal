@@ -198,6 +198,17 @@ export const SCHEMA = `
   );
   CREATE INDEX IF NOT EXISTS leave_requests_user ON leave_requests(user_id);
 
+  -- Files people upload: family certificates from PIMS. Sick-leave certificates are named on their leave request.
+  CREATE TABLE IF NOT EXISTS documents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('marriage', 'birth')),
+    file_name TEXT NOT NULL,
+    stored_name TEXT NOT NULL UNIQUE,
+    uploaded_at TEXT NOT NULL DEFAULT ${NOW}
+  );
+  CREATE INDEX IF NOT EXISTS documents_user ON documents(user_id);
+
   -- Support › tickets to IT. Shown as IT-<id>.
   CREATE TABLE IF NOT EXISTS tickets (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
