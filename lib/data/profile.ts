@@ -7,6 +7,5 @@ export const OFFICES = [
   { id: "remote", label: "Remote" },
 ];
 
-export const officeLabel = (id: string) => OFFICES.find((office) => office.id === id)?.label ?? "Not set";
 
 export const PASSWORD_MIN = 10;

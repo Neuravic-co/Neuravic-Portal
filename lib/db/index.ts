@@ -33,24 +33,6 @@ export type UserRow = {
   password_changed_at: string | null;
 };
 
-export type EntityRow = {
-  id: number;
-  name: string;
-  description: string;
-  created_at: string;
-};
-
-export type TeamRow = {
-  id: number;
-  entity_id: number | null;
-  parent_id: number | null;
-  name: string;
-  description: string;
-  lead_id: number | null;
-  created_by: number | null;
-  created_at: string;
-};
-
 const globalForDb = globalThis as unknown as { portalDb?: DatabaseSync };
 
 function databaseFile() {

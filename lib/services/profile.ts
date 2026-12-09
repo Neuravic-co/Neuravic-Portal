@@ -8,8 +8,6 @@ export type MaritalStatus = "single" | "engaged" | "married";
 export const MARITAL_STATUSES: MaritalStatus[] = ["single", "engaged", "married"];
 export const asMarital = (value: string): MaritalStatus => (MARITAL_STATUSES.includes(value as MaritalStatus) ? (value as MaritalStatus) : "single");
 
-export type AccountStatus = "active" | "issue" | "blocked";
-
 /** The day the current password must be changed by, YYYY-MM-DD. */
 export function passwordDueOn(user: { password_changed_at: string | null; created_at: string }) {
   const from = Date.parse(user.password_changed_at ?? user.created_at);

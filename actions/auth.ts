@@ -163,8 +163,8 @@ export async function signIn(_previous: FormState, form: FormData): Promise<Form
     return { error: "Too many attempts. Wait 15 minutes and try again.", values };
   }
 
-  const user = db().prepare("SELECT id, password_hash, email_verified_at FROM users WHERE email = ?").get(email) as
-    | Pick<UserRow, "id" | "password_hash" | "email_verified_at">
+  const user = db().prepare("SELECT id, password_hash, email_verified_at, account_status FROM users WHERE email = ?").get(email) as
+    | Pick<UserRow, "id" | "password_hash" | "email_verified_at" | "account_status">
     | undefined;
   const { valid, rehash } = await checkPassword(password, user?.password_hash ?? (await decoy()));
   if (!user || !valid) {
@@ -179,6 +179,10 @@ export async function signIn(_previous: FormState, form: FormData): Promise<Form
   if (rehash) await upgradeHash(user.id, password);
   if (!user.email_verified_at) {
     return { error: "Confirm your email address first. Use the link we emailed you, or ask for a new one below.", values };
+  }
+  if (user.account_status === "blocked") {
+    audit({ id: user.id, email }, "signin.failed", "account blocked");
+    return { error: "Your account is blocked. Contact IT to restore access.", values };
   }
   await startSession(user.id);
   audit({ id: user.id, email }, "signin.success");

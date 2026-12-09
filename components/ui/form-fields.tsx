@@ -50,17 +50,6 @@ export function TextField({
   );
 }
 
-export function TextAreaField({ label, name, state, hint, defaultValue = "", ...rest }: Common & { defaultValue?: string } & Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "name" | "defaultValue">) {
-  const value = state.values?.[name] ?? defaultValue;
-  return (
-    <label className="lbl">
-      {label}
-      <textarea key={value} name={name} className="fld" maxLength={600} defaultValue={value} aria-invalid={invalid(name, state)} aria-describedby={describedBy(name, state, hint)} {...rest} />
-      <Messages name={name} state={state} hint={hint} />
-    </label>
-  );
-}
-
 export function SelectField({
   label,
   name,

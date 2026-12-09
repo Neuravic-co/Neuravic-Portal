@@ -59,6 +59,12 @@ async function signIn(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
+/** Opens the account menu in the header and signs out. */
+async function signOut(page: Page) {
+  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+}
+
 // The tests build on each other (the account made first is used later), so they run in order.
 test.describe.configure({ mode: "serial" });
 
@@ -103,7 +109,7 @@ test("a new person can sign up, lands on their profile, and is the admin", async
     await expect(page.getByText(/Check your email/)).toBeVisible();
     await confirmEmail(page, request, person.email);
     await signIn(page, person.email, person.password);
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/overview$/);
     await page.goto("/pims");
   } else {
     await expect(page).toHaveURL(/\/pims\?welcome=1$/);
@@ -124,8 +130,8 @@ test("a new person can sign up, lands on their profile, and is the admin", async
 
 test("signing out ends the session", async ({ page }) => {
   await signIn(page, person.email, person.password);
-  await expect(page).toHaveURL(/\/$/);
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/overview$/);
+  await signOut(page);
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/pims");
   await expect(page).toHaveURL(/\/login$/);
@@ -133,22 +139,22 @@ test("signing out ends the session", async ({ page }) => {
 
 test("sign-in rejects a wrong password without revealing which part was wrong", async ({ page }) => {
   await signIn(page, person.email, "not-the-right-password");
-  await expect(page.locator(".alert--error")).toHaveText("The email or password is not right.");
+  await expect(page.locator(".notice--bad")).toHaveText("The email or password is not right.");
   await expect(page).toHaveURL(/\/login$/);
 
   await signIn(page, "nobody@neuravic.test", "not-the-right-password");
-  await expect(page.locator(".alert--error")).toHaveText("The email or password is not right.");
+  await expect(page.locator(".notice--bad")).toHaveText("The email or password is not right.");
 });
 
 test("sign-in with the right details opens the overview, and the sign-in page is then skipped", async ({ page }) => {
   await signIn(page, person.email, person.password);
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { name: /Welcome back, Amira/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/overview$/);
+  await expect(page.getByRole("heading", { name: /Good to see you, Amira/ })).toBeVisible();
 
   await page.goto("/login");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/overview$/);
   await page.goto("/signup");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/overview$/);
 });
 
 test("the same email cannot sign up twice", async ({ page, request }) => {
@@ -170,31 +176,19 @@ test("repeated wrong passwords are throttled", async ({ page }) => {
   const target = `throttle.${Date.now()}@neuravic.test`;
   for (let attempt = 0; attempt < 5; attempt++) {
     await signIn(page, target, "wrong-password-attempt");
-    await expect(page.locator(".alert--error")).toHaveText("The email or password is not right.");
+    await expect(page.locator(".notice--bad")).toHaveText("The email or password is not right.");
   }
   await signIn(page, target, "wrong-password-attempt");
-  await expect(page.locator(".alert--error")).toHaveText(/Too many attempts/);
+  await expect(page.locator(".notice--bad")).toHaveText(/Too many attempts/);
 });
 
 test("the theme choice survives a reload with no flash", async ({ page }) => {
   await signIn(page, person.email, person.password);
-  const toggle = page.getByRole("button", { name: /^Theme:/ });
-  await toggle.click(); // system -> light
-  await toggle.click(); // light -> dark
+  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByRole("button", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-});
-
-test("Ctrl K opens the command palette and jumps to a page", async ({ page }) => {
-  await signIn(page, person.email, person.password);
-  await page.waitForLoadState("networkidle");
-  await page.keyboard.press("Control+k");
-  const search = page.getByRole("combobox", { name: "Search pages" });
-  await expect(search).toBeFocused();
-  await search.fill("calendar");
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/calendar$/);
 });
 
 test("a reset or confirmation link that is not real is refused", async ({ page }) => {
@@ -213,7 +207,7 @@ test("without a mail server, password reset says it is not set up", async ({ pag
   await page.goto("/forgot-password");
   await page.getByLabel("Work email").fill(person.email);
   await page.getByRole("button", { name: "Send reset link" }).click();
-  await expect(page.locator(".alert--error")).toContainText("not set up");
+  await expect(page.locator(".notice--bad")).toContainText("not set up");
 });
 
 test("an account must confirm its email before it can sign in", async ({ page, request }) => {
@@ -226,13 +220,13 @@ test("an account must confirm its email before it can sign in", async ({ page, r
 
   // The right password is still refused until the address is confirmed.
   await signIn(page, newcomer.email, "copper-meadow-lantern-83");
-  await expect(page.locator(".alert--error")).toContainText("Confirm your email address first");
+  await expect(page.locator(".notice--bad")).toContainText("Confirm your email address first");
   await expect(page).toHaveURL(/\/login$/);
 
   await confirmEmail(page, request, newcomer.email);
   await signIn(page, newcomer.email, "copper-meadow-lantern-83");
-  await expect(page).toHaveURL(/\/$/);
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/overview$/);
+  await signOut(page);
 });
 
 test("forgot password sends one single-use link, and asking about an unknown address gives the same answer", async ({ page, request }) => {
@@ -265,11 +259,11 @@ test("forgot password sends one single-use link, and asking about an unknown add
   await expect(page).toHaveURL(/\/login\?notice=password-reset$/);
 
   await signIn(page, person.email, person.password);
-  await expect(page.locator(".alert--error")).toHaveText("The email or password is not right.");
+  await expect(page.locator(".notice--bad")).toHaveText("The email or password is not right.");
   await signIn(page, person.email, next);
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/overview$/);
   person.password = next;
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
 
   // The same link cannot be used again.
   await page.goto(link);

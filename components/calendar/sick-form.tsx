@@ -64,7 +64,7 @@ export function SickForm({ taken, used, start }: { taken: string[]; used: number
       )}
       <FormAlert state={state} />
       <div>
-        <button type="submit" className="btn btn--sick" disabled={Boolean(problem) || pending}>
+        <button type="submit" className="btn btn--danger" disabled={Boolean(problem) || pending}>
           {t.reportSickBtn}
         </button>
       </div>

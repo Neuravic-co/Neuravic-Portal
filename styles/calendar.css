@@ -126,7 +126,6 @@
   font-weight: 700;
 }
 .cert-drop__name { display: block; font-size: 14px; }
-.btn--sick { background: #e11d48; border-color: #e11d48; }
 
 .notify { display: flex; align-items: center; gap: 12px; }
 .notify__avatar {
