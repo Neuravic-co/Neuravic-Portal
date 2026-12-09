@@ -19,8 +19,8 @@ pages are the detail behind it.
 ## The portal in one paragraph
 
 The Neuravic Portal is the internal site for Neuravic staff. Everything sits behind an account. A signed-in person gets
-an overview, their own profile (PIMS), an organisation tree and team manager, a catalogue of tools, a public-holiday
-calendar for the Dubai and Cairo offices, and an IT toolkit. It is a single Next.js app with one SQLite file for data,
+an overview, their own HR records (PIMS), a tools catalogue, partner benefits, IT support with tickets, a calendar
+with public holidays and leave requests, and the teams and org chart, in English or Arabic. It is a single Next.js app with one SQLite file for data,
 designed to run as one small container.
 
 ## Principles

@@ -1,45 +1,42 @@
 # Roles and permissions
 
-Defined in [`lib/roles.ts`](../lib/roles.ts) and enforced in [`app/actions/team.ts`](../app/actions/team.ts). The UI
-hides controls a person cannot use, but **every action re-checks on the server**.
+Roles are defined in [`lib/auth/roles.ts`](../lib/auth/roles.ts). Pages hide controls a person cannot use, but
+**every Server Action checks again on the server**.
 
 ## Roles
 
-| Role | Badge | Summary |
-| --- | --- | --- |
-| Admin | blue | Manages roles, people and every team and entity |
-| Manager | green | Creates teams (and leads them); manages the teams they lead |
-| Member | grey | Sees teams and the people directory; manages their own profile |
+| Role | Summary |
+| --- | --- |
+| Admin | Everything a manager can do. The first account to sign up becomes admin. |
+| Manager | Manages teams and people, adds tools, and approves leave for the teams they lead |
+| Member | Uses every page for themselves |
 
-The first account to sign up becomes admin. Everyone after starts as member. An unknown role value is treated as
-member (`asRole`).
+Everyone else starts as a member. An unknown role value is treated as member (`asRole`). `canManage(role)` is true for
+admins and managers; it is the check behind every row marked "Admin, Manager" below.
 
 ## Permission matrix
 
 | Action | Admin | Manager | Member |
 | --- | :---: | :---: | :---: |
-| View overview, tools, calendar, support | Yes | Yes | Yes |
-| View teams, hierarchy and people directory | Yes | Yes | Yes |
-| Edit own profile, change own password | Yes | Yes | Yes |
-| Create a team (`canCreateTeams`) | Yes | Yes | No |
-| Edit or delete a team | Any team | Teams they lead | No |
-| Add or remove members of a team (`canManageTeam`) | Any team | Teams they lead | No |
-| Create, edit, delete entities | Yes | No | No |
-| Change anyone's role | Yes | No | No |
+| Overview, own PIMS records, benefits, support, calendar | Yes | Yes | Yes |
+| Request leave and report sick days | Approved at once | Approved at once | Waits for approval |
+| Approve or reject other people's leave | Everyone's | Their teams' members | No |
+| Add a tool | Yes | Yes | No |
+| See every team, the full org chart and the whole directory | Yes | Yes | Own team only |
+| Add a person, create a team, move a person | Yes | Yes | No |
 
-## Rules and guard rails
+## Rules
 
-- A manager who creates a team is made its lead.
-- Deleting an **entity** keeps its teams; they show under "Not in an entity" until moved.
-- Deleting a **team** removes its memberships (cascade) and is audited (`team.deleted`).
-- The portal **always keeps at least one admin**: demoting the last admin is refused.
-- Role changes are audited (`role.changed`), as are team and entity deletions.
-- Team and entity names are unique, case-insensitive.
-- Leads and entities chosen in forms must exist; input is length-limited and checked server side.
+- A person belongs to one team. Moving them, or making them a team's lead, takes them out of any other team, and they
+  stop leading it.
+- A member who becomes a team's lead is made a manager.
+- Team names are unique, case-insensitive. A sub-team belongs to its parent's entity.
+- People added, people moved and teams created are written to the audit log.
+- An account with `account_status = 'blocked'` cannot sign in.
 
 ## Adding a permission
 
-1. Add a helper next to `canCreateTeams` / `canManageTeam` in `lib/roles.ts` and unit-test it in `tests/roles.test.ts`.
-2. Call it at the top of the Server Action and return `NOT_ALLOWED` when it fails.
-3. Use the same helper in the page to decide whether to render the control.
+1. Add a helper next to `canManage` in `lib/auth/roles.ts` and test it in `tests/roles.test.ts`.
+2. Call it at the top of the Server Action and return an error when it fails.
+3. Use the same helper in the page to decide whether to show the control.
 4. Audit the action if it is sensitive (`lib/audit.ts`, then [data-model.md](data-model.md)).

@@ -81,7 +81,6 @@ Multi-stage build, non-root user, only `/data` writable (a volume), `read_only: 
 - **No admin UI for the audit log.** Read it with SQLite tools.
 - **No account deletion or deactivation screen** for admins.
 - **Fingerprint callers are coarse.** Without a trusted proxy, many people on the same browser and language share the tight limit; per-account and global limits still apply.
-- Typekit is a third-party origin; self-hosting the font would remove it from the CSP.
 
 ## Operating guidance
 

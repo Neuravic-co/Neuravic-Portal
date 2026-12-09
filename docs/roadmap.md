@@ -7,11 +7,10 @@ These are ideas, not commitments, ordered roughly by value.
 - Multi-factor authentication (TOTP or passkeys) and, later, single sign-on with the company identity provider.
 - Admin screens: deactivate or delete an account, force a password reset, view and filter the audit log.
 - Session list on PIMS ("signed in on 3 devices") with per-device sign-out.
-- Self-host the brand font to drop Typekit from the CSP.
 
 ## Organisation
 
-- Move people between entities and teams in the tree (drag and drop), and show team history.
+- Save org chart layouts, move people by dragging them in the chart, and show team history.
 - Reporting lines (manager of a person) alongside team membership.
 - Profile photos.
 - Import people from a CSV or the identity provider.
@@ -19,7 +18,7 @@ These are ideas, not commitments, ordered roughly by value.
 ## Content
 
 - Holidays for 2028 and beyond, and per-office working weeks (UAE and Egypt weekends differ).
-- Tools catalogue edited in the portal by admins instead of in code, with "request a tool" and usage notes.
+- "Request a tool" and usage notes in the tools catalogue.
 - Searchable knowledge base for IT fixes with per-article feedback.
 
 ## Platform

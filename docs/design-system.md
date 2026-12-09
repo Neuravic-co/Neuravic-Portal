@@ -1,166 +1,72 @@
 # Design system
 
-The portal uses the palette of the main Neuravic site (ink, slate, paper, muted, electric blue) arranged as a working
-tool: a dark navigation rail beside a light, quiet content area, with a full dark theme.
+The portal follows the Neuravic design file: white and pale-indigo surfaces, one strong blue, navy panels for emphasis,
+rounded cards and pill-shaped controls. All styling is hand-written CSS in [`styles/`](../styles), imported by
+[`app/globals.css`](../app/globals.css) in this order:
 
-Source files: [`app/globals.css`](../app/globals.css) (tokens, layout, components, pages) and
-[`app/theme.css`](../app/theme.css) (loaded after it: dark theme, depth, motion, command palette). Always use the
-tokens below instead of hard-coded colours; hard-coded values will not follow the theme.
+| File | Holds |
+| --- | --- |
+| `tokens.css` | Colours and fonts for the light and dark themes |
+| `base.css` | Element defaults, focus ring, `.visually-hidden`, keyframes |
+| `ui.css` | Shared components and small utilities (below) |
+| `layout.css` | Portal header, navigation, account menu, footer |
+| `auth.css` | Sign-in and sign-up pages |
+| `overview.css`, `pims.css`, `tools.css`, `benefits.css`, `support.css`, `calendar.css`, `teams.css` | One file per section, for styles only that section uses |
+
+Use the tokens, not raw colours, for anything that changes with the theme. Fixed colours are fine on the navy panels
+and for category colours (leave types, offices), which stay the same in both themes.
 
 ## Colour tokens
 
-### Light (default)
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--bg` | `#ffffff` | `#070a12` | Page and card background |
+| `--surface` | `#eef2ff` | `#0b122a` | Bands, segmented controls, empty bars |
+| `--tile` | `#f4f7ff` | `#090e1c` | Upload areas and quiet tiles |
+| `--ink` | `#0b0f1f` | `#e8eaf6` | Text |
+| `--muted` | `#5a5f6e` | `#93959b` | Secondary text |
+| `--line` | `#e2e8fa` | `#1a2140` | Hairlines and card borders |
+| `--field` | `#c9d3f5` | `#2a3560` | Input borders, dashed boxes |
+| `--blue` | `#365bff` | `#7c93ff` | Links, primary buttons, current tab |
+| `--ok-*`, `--warn-*`, `--bad-*` | | | Background and text pairs for notices and status pills |
 
-| Token | Value | Use |
+Navy panels use `--navy`, `--navy-2`, `--navy-glow`, `--periwinkle` and `--mist` in both themes.
+
+## Type
+
+Fonts are loaded with `next/font/google` and self-hosted at build time:
+
+| Token | Fonts | Use |
 | --- | --- | --- |
-| `--ink` | `#070a12` | Sidebar and hero background, deepest brand colour |
-| `--slate` | `#121824` | Secondary dark surfaces |
-| `--paper` | `#f5f7fa` | Page background |
-| `--surface` | `#ffffff` | Cards, tables, inputs |
-| `--line` / `--line-strong` | `#e4e7ee` / `#d0d5dd` | Borders and dividers |
-| `--text` / `--text-2` / `--muted` | `#101828` / `#475467` / `#667085` | Primary, secondary and tertiary text |
-| `--blue` | `#365bff` | Brand accent, primary buttons, focus, links, current page |
-| `--blue-hover` / `--blue-soft` / `--blue-text` | `#4d6fff` / `#eef1ff` / `#2443d6` | Hover, tinted backgrounds, text on tint |
-| `--green` / `--green-soft` | `#12805c` / `#e8f6f0` | Success, manager role, open source |
-| `--amber` / `--amber-soft` | `#b54708` / `#fef4e6` | Warning, expected (lunar) holidays |
-| `--red` / `--red-soft` | `#c4320a` / `#fdeeea` | Errors, destructive actions |
+| `--font-sans` | Inter, then Noto Sans Arabic | Body text (15 px) |
+| `--font-display` | Space Grotesk, then Noto Sans Arabic | Headings (`.h1`, `.h2`) |
+| `--font-grotesk` | Space Grotesk | Numbers in stats and the wordmark |
 
-### Dark
-
-Applied when the person picks Dark, or when they pick System and the OS prefers dark
-(`:root[data-theme="dark"]` and `@media (prefers-color-scheme: dark)` with `:root:not([data-theme="light"])`).
-
-| Token | Dark value |
-| --- | --- |
-| `--paper` / `--surface` | `#0a0e18` / `#111826` |
-| `--line` / `--line-strong` | `#202a3c` / `#2f3b54` |
-| `--text` / `--text-2` / `--muted` | `#e9edf5` / `#a6b0c4` / `#8893a9` |
-| `--blue` / `--blue-hover` / `--blue-text` | `#4a6bff` / `#6b86ff` / `#9fb2ff` |
-| `--green`, `--amber`, `--red` | `#3fd0a0`, `#f5a74a`, `#ff7a59` (soft variants are 13 to 16% alpha tints) |
-
-Extra theme tokens exist so components with their own colours follow the theme: `--table-head`, `--table-hover`,
-`--cell-muted`, `--cell-weekend`, `--alert-*-text`, `--danger-line`, `--warn-line`, `--warn-bg`, `--tree-line`,
-`--glass`, `--blue-glow`.
-
-### Theme selection
-
-The choice (System, Light, Dark) is stored in the `nv_theme` cookie. The root layout reads it on the server and sets
-`data-theme` on `<html>`, so the first paint already has the right colours with no flash. "System" sets no attribute
-and the media query decides.
-
-## Typography
-
-| Role | Font | Notes |
-| --- | --- | --- |
-| Brand and headings | `termina` (Adobe Fonts / Typekit kit `okn5dwf`) | Wide display face from the main site. `termina-fallback` (Arial and friends, `size-adjust: 138%`) prevents layout shift while it loads |
-| Body and UI | System UI stack (`ui-sans-serif`, `system-ui`, Segoe UI, Roboto…) | Fast and familiar |
-| Numbers | `font-variant-numeric: tabular-nums` | Tables, stats and calendar |
-
-Base size is `0.9375rem` (15 px) with `line-height: 1.5`. Typekit is the only third-party origin the CSP allows besides
-`self`.
-
-## Shape, depth and motion
-
-| Token | Value | Use |
-| --- | --- | --- |
-| `--radius` / `--radius-sm` | `0.75rem` / `0.5rem` | Cards and panels / inputs and small controls |
-| `--shadow` | subtle 1 px | Resting cards |
-| `--shadow-lg` | long soft shadow | Hovered cards, palette, menus |
-| `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | All transitions |
-| `--sidebar-w` | `16.5rem` | Navigation rail width |
-
-Motion is deliberate and small: cards lift 3 px on hover, primary buttons lift 1 px, content fades in with a short
-stagger, and the overview hero has a faint blueprint grid. `prefers-reduced-motion: reduce` disables animation.
-A print stylesheet hides navigation and chrome.
-
-## Layout
-
-```
-┌───────────┬──────────────────────────────────────────┐
-│ Sidebar   │  .main                                   │
-│ (ink)     │   ┌ .content ───────────────────────────┐│
-│  brand    │   │ .page-head  title + description     ││
-│  Overview │   │ .grid / .card / .table / .tabs …    ││
-│  Workspace│   │                                     ││
-│  · PIMS   │   └─────────────────────────────────────┘│
-│  · Team   │                                          │
-│  · Tools  │                                          │
-│  · Cal.   │                                          │
-│  · IT     │                                          │
-│  ⌘K search│                                          │
-│  user·theme·sign out                                 │
-└───────────┴──────────────────────────────────────────┘
-```
-
-- **Shell** (`components/app-shell.tsx`): fixed sidebar with a Workspace nav, command palette button, user block,
-  theme toggle and sign-out. A skip link jumps to `#content`.
-- **Small screens**: the sidebar becomes an off-canvas menu opened from a top bar; a scrim and Escape close it, and
-  `body.nav-open` stops background scroll. The minimum supported width is `17.5rem`.
-- **Auth pages** (`.auth`): a centred form beside a branded panel, no shell.
-
-## Components
-
-All class names are plain BEM-style CSS. Reuse these before inventing new ones.
+## Components (`ui.css`)
 
 | Component | Classes | Notes |
 | --- | --- | --- |
-| Page header | `.page-head` | Title, description and optional actions; `components/page-header.tsx` |
-| Card | `.card`, `.grid`, `.grid--stats`, `.grid--split` | Base container; hover lift on `.stat--link` and `.tile` |
-| Stat tile | `.stat`, `.stat__value` | Numbers on Team Manager |
-| Module tile | `.tiles`, `.tile` | Overview shortcuts, driven by `lib/nav.ts` |
-| Buttons | `.btn`, `.btn--primary`, `--ghost`, `--quiet`, `--small`, `--wide`, `--icon`, `--danger`, `--danger-outline`, `--on-dark` | Primary has a blue gradient and glow |
-| Badge | `.badge`, `--blue`, `--green`, `--amber`, `--red` | Roles, status, tool licence |
-| Form | `.form`, `.field`, `.input`, `.input--compact`, `.password` | `components/form-fields.tsx`; errors under each field |
-| Alert | `.alert--success`, `--info`, `--error` | Form results and notices |
-| Table | `.table-wrap`, `.table` | Tinted header, hover row, tabular numbers |
-| Tabs and filters | `.tabs`, `.toolbar`, `.filter-bar`, `.search` | Tools and directory |
-| Progress | `.progress` | Profile completeness |
-| Avatar | `.avatar`, `--lg`, `--sm`, `--more`, `.avatars` | Initials on a tinted disc; `components/avatar-stack.tsx` |
-| Tool card and logo | `.tool`, `.logo`, `--dark`, `--mono` | Logos from Simple Icons; lettered tile when none exists |
-| Calendar | `.cal`, `.cal__day`, `--out`, `--weekend`, `.legend`, `.date-tile` | Month grid with holiday markers |
-| Hierarchy tree | `.tree`, `.node`, `--root`, `--entity`, `--team`, `--muted`, `--empty`, `.people-grid`, `.person-chip` | Entity → Team → People, drawn with CSS lines (`--tree-line`) |
-| Team card | `.teams`, `.team-card`, `.team-meta` | Team Manager grid |
-| Inline form | `.inline-form`, `--danger`, `.danger` | Rename, delete and role change in place |
-| Command palette | `.palette`, `.palette__item` | Native `<dialog>`; `Ctrl K` / `⌘K` |
-| Support actions | `.actions-grid`, `.action`, `.status-row`, `.faq` | IT toolkit |
+| Buttons | `.btn`, `.btn-2`, `--sm`, `--xs`, `--row`, `--wide`, `--danger`, `.link-btn`, `.close-btn` | `.btn` is the blue pill, `.btn-2` the outlined one |
+| Fields | `.lbl`, `.fld`, `.field-title`, `.field-error`, `.field-hint`, `.password` | `components/ui/form-fields.tsx` builds labelled fields with errors |
+| Notices | `.notice`, `--ok`, `--warn`, `--bad`, `--sm`, `--plain`, `.callout`, `.empty` | `FormAlert` shows a form's result |
+| Tabs | `.seg`, `.seg-sm`, `--rounded` | `components/ui/segmented.tsx`; links with `aria-current="page"` |
+| Chips | `.chip-row`, `.chip` | Filters and the account menu's language and theme |
+| Cards | `.tcard`, `--row`, `--roomy`, `--spacious`, `.tool`, `.band` | `.band` is the pale header block at the top of each section |
+| Figures | `.stat`, `.figure`, `--outlined`, `.ring` | `components/ui/progress-ring.tsx` draws the rings |
+| Lists | `.kv`, `.kv-grid`, `.line-item`, `.step`, `.trow`, `.thead`, `.tbl` | Label and value rows, rows with an action, numbered steps, tables |
+| Marks | `.pill`, `.tag`, `.tone-*`, `.swatch`, `.dot`, `.avatar`, `.icon-tile`, `.logo-tile` | Status, categories, initials and brand logos |
+| Layout | `.col`, `.row-wrap`, `.grid`, `--2` to `--5`, `.main-col`, `.side-col`, `.gap-*`, `.center` | Flex and grid helpers used across pages |
 
-### Status colour meaning
+## Themes and languages
 
-| Colour | Meaning |
-| --- | --- |
-| Blue | Brand, primary action, Admin role, current location |
-| Green | Success, Manager role, open source |
-| Amber | Caution, expected (not yet confirmed) holidays, team lead highlight |
-| Red | Error and destructive actions |
-| Grey | Neutral, Member role |
-
-Colour is never the only signal: roles and states always carry a text label.
+- The theme (`light` or `dark`) and language (`en` or `ar`) are cookies set from the account menu. The root layout
+  writes them to `<html data-theme lang dir>`, so the first paint is already right.
+- Arabic switches the page to right to left. Use logical properties (`margin-inline-start`, `inset-inline-end`) so
+  layouts mirror on their own. The org chart is drawn left to right in both languages.
 
 ## Accessibility
 
-- Visible `:focus-visible` outline (2 px blue, 2 px offset) everywhere; inputs add a soft ring.
-- Skip link, `aria-current="page"` on navigation, `aria-label` on icon-only buttons, `aria-expanded` and
-  `aria-controls` on the menu button, decorative icons marked `aria-hidden`.
-- The command palette is a real `<dialog>` with a listbox pattern and keyboard navigation.
-- Both themes keep text and status colours at readable contrast; the dark theme uses lighter tint text
-  (`--blue-text`, `--alert-*-text`) on tinted backgrounds.
-- Reduced motion is respected; the page works at 280 px width and at 200% zoom.
-- Forms keep entered values after a failed submit and attach messages to the field they belong to.
-
-## Voice and copy
-
-Plain, short sentences, second person ("Enter your full name."). Errors say what to do next. Security messages never
-reveal whether an account exists ("If an account exists for that address, we have emailed it a link").
-
-## Brand assets
-
-- `public/assets/neuravic-mark.png`: the logo mark, used as favicon and in the shell. Cached for a week.
-- `components/brand-mark.tsx`: the mark as inline SVG for the sidebar and auth panel.
-- Browser theme colour is `#070A12` (ink) in both schemes.
-
-## Adding to the design
-
-1. Reuse an existing class or token first.
-2. New colours must be tokens defined for light and dark (in `globals.css` and both blocks of `theme.css`).
-3. Put base layout and component rules in `globals.css`; visual polish and theme overrides in `theme.css`.
-4. Check both themes, a 320 px screen and keyboard use before merging.
+- Every control is a real link, button or form field; tabs are links with `aria-current`.
+- `:focus-visible` shows a 2 px blue outline everywhere.
+- Notices use `role="status"`, errors `role="alert"`.
+- Buttons that only show an icon or a symbol have an `aria-label`.

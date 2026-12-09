@@ -1,9 +1,9 @@
 # Authentication and email
 
-Code: [`app/actions/auth.ts`](../app/actions/auth.ts), [`app/actions/email.ts`](../app/actions/email.ts),
-[`lib/auth.ts`](../lib/auth.ts), [`lib/email-tokens.ts`](../lib/email-tokens.ts), [`lib/mail.ts`](../lib/mail.ts),
-[`lib/password-hash.ts`](../lib/password-hash.ts), [`lib/password-policy.ts`](../lib/password-policy.ts),
-[`lib/rate-limit.ts`](../lib/rate-limit.ts), [`lib/client-key.ts`](../lib/client-key.ts).
+Code: [`actions/auth.ts`](../actions/auth.ts), [`actions/email.ts`](../actions/email.ts),
+[`lib/auth/session.ts`](../lib/auth/session.ts), [`lib/auth/email-tokens.ts`](../lib/auth/email-tokens.ts), [`lib/email/mail.ts`](../lib/email/mail.ts),
+[`lib/auth/password-hash.ts`](../lib/auth/password-hash.ts), [`lib/auth/password-policy.ts`](../lib/auth/password-policy.ts),
+[`lib/auth/rate-limit.ts`](../lib/auth/rate-limit.ts), [`lib/auth/client-key.ts`](../lib/auth/client-key.ts).
 
 ## Modes
 
@@ -74,7 +74,9 @@ and are single use. `/resend-verification` sends a new one (the older one is del
 4. A wrong password is audited (only for real accounts). The message is always "The email or password is not right."
 5. On success the counters are cleared and an older hash is upgraded to today's scrypt cost.
 6. If the email is not confirmed, sign-in is refused with a pointer to the resend page.
-7. Otherwise a session starts, `signin.success` is audited and the person lands on `/`.
+7. If the account is blocked (`account_status = 'blocked'`), sign-in is refused and audited. Only someone who already
+   knows the password gets this answer.
+8. Otherwise a session starts, `signin.success` is audited and the person lands on `/overview`.
 
 ## Password reset
 
@@ -128,7 +130,7 @@ Only set `PORTAL_TRUST_PROXY` behind a proxy that overwrites `X-Forwarded-For`.
 
 ## Email content
 
-Plain text only, three templates in `lib/mail.ts`: confirm your address, reset your password, and "someone tried to
+Plain text only, three templates in `lib/email/mail.ts`: confirm your address, reset your password, and "someone tried to
 register this address". Links are built from `PORTAL_BASE_URL`, never from request headers. Subjects have line breaks
 removed to block header injection. `sendMail` returns false and logs on failure instead of throwing, so a mail outage
 cannot break sign-up. Timeouts: 10 s connect, 10 s greeting, 20 s socket.

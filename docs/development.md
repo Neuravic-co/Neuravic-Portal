@@ -9,7 +9,8 @@ npm install
 npm run dev          # http://localhost:5174
 ```
 
-The first run creates `data/portal.db`. The first account you create becomes admin. For email flows start Mailpit
+The first run creates `data/portal.db`. The first account you create becomes admin. `npm run seed:demo` fills a
+development database with sample people, teams and records (see the README for the demo sign-ins). For email flows start Mailpit
 (`docker compose -f docker-compose.dev.yml up -d`) and set `SMTP_HOST=127.0.0.1 SMTP_PORT=1025` in `.env`.
 
 > This project uses a Next.js version with breaking changes. Before changing framework-level code, read the relevant
@@ -25,6 +26,7 @@ The first run creates `data/portal.db`. The first account you create becomes adm
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Unit and database tests with `node --test` |
 | `npm run test:e2e` | Playwright browser tests (needs `npx playwright install chromium` once, and a build first) |
+| `npm run seed:demo` | Sample data for a development database; refuses to run in production |
 | `npm run smoke` | HTTP checks against a running server: health, headers, CSP nonce, redirects |
 
 ## Tests
@@ -38,7 +40,7 @@ The first run creates `data/portal.db`. The first account you create becomes adm
 | `tests/mail.test.ts` | Templates, base URL, header safety |
 | `tests/roles.test.ts`, `team.test.ts` | Permissions and team queries |
 | `tests/form.test.ts` | Form parsing helpers |
-| `e2e/auth.spec.ts` | Sign-up, confirmation and reset emails (read from Mailpit), sign-in, themes, command palette |
+| `e2e/auth.spec.ts` | Sign-up, confirmation and reset emails (read from Mailpit), sign-in, sign-out, themes |
 
 Unit tests run with `--conditions=react-server` so `server-only` modules import cleanly, and use a temporary database.
 Browser tests use `scripts/e2e-server.mjs` with an empty database on port 5180, one worker (they share a rate limiter).
@@ -48,32 +50,37 @@ Browser tests use `scripts/e2e-server.mjs` with an empty database on port 5180, 
 - **TypeScript everywhere**, strict. Relative imports inside `lib/` use `.ts` extensions so tests run without a
   bundler; app code uses the `@/` alias.
 - **`import "server-only"`** at the top of anything that touches the database, secrets or cookies.
-- **Mutations are Server Actions** in `app/actions/`. Pattern: parse with `lib/form.ts` helpers, check role, validate,
+- **Mutations are Server Actions** in `actions/`. Pattern: parse with `lib/form.ts` helpers, check role, validate,
   write (in a `transaction` when needed), `audit()` if sensitive, then `redirect` or `revalidatePath`.
 - **Never trust the UI.** Re-check permissions in the action even if the button is hidden.
 - **Bound parameters only** in SQL.
 - **Copy database rows** (`{ ...row }`) before passing them to client components.
 - **Comments say why**, not what. Keep user-facing copy short and plain.
 - **Tokens, not colours**: see [design-system.md](design-system.md).
+- **Copy in both languages.** Every string a person sees lives in `lib/i18n/en.ts` and `lib/i18n/ar.ts`; the types make
+  a key missing from Arabic a compile error.
+- **State in the URL.** Tabs, filters and selections are query parameters or routes, not client state.
 - Formatting follows `.editorconfig`.
 
 ## How to add things
 
 ### A new page
 
-1. Create `app/(portal)/<name>/page.tsx`. It is protected automatically by the group layout.
-2. Add an entry to `MODULES` in `lib/nav.ts` (icon, label, description) so it shows in the sidebar, overview and palette.
-3. Use `PageHeader` and existing classes.
+1. Create `app/<section>/<name>/page.tsx`. Call `requireUser()` at the top (directly or through the section's header
+   component); a new section also needs a `layout.tsx` that re-exports `@/components/layout/portal-layout`.
+2. For a new section, add it to `SECTIONS` in `components/layout/main-nav.tsx` and `nav` in both dictionaries.
+3. Reuse the classes in `styles/ui.css`; put section-only styles in `styles/<section>.css` and import it from
+   `app/globals.css`.
 4. Document it in [pages.md](pages.md).
 
 ### A new table or column
 
 See [Migrations](data-model.md#migrations). Add a test.
 
-### A new tool, holiday or quick fix
+### A new holiday or toolkit entry
 
-Edit the typed lists in `lib/tools.ts`, `lib/holidays.ts`, `lib/it-tools.ts` or `lib/support.ts`. Logos come from
-`simple-icons`; tools without one get a lettered tile. Holidays dependent on moon sighting are marked as expected.
+Edit the typed lists in `lib/data/holidays.ts` or `lib/data/it-toolkit.ts`. Holidays that depend on the moon
+sighting are marked as expected. Tools are added from `/tools/new` by an admin or manager.
 
 ### A new setting
 
@@ -89,4 +96,4 @@ Dependabot PRs follow the same path. Releases are `v*.*.*` tags, which publish a
 
 Never commit `.env*` (except `.env.example`), `data/`, `*.db`, `*.log`, build output (`.next/`, `out/`,
 `playwright-report/`, `test-results/`), editor settings (except `.vscode/extensions.json`) or `node_modules/`. All are
-git-ignored. `next-env.d.ts` and `AGENTS.md` are regenerated by `next dev` and are also ignored.
+git-ignored. `next-env.d.ts` is regenerated by `next dev` and is also ignored.

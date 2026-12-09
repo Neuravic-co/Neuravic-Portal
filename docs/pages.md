@@ -1,70 +1,65 @@
 # Pages
 
-Navigation is defined once in [`lib/nav.ts`](../lib/nav.ts) and feeds the sidebar, the overview tiles and the command
-palette. Add a module there and it appears in all three.
+The header navigation is defined in [`components/layout/main-nav.tsx`](../components/layout/main-nav.tsx). Each
+signed-in section is a folder in `app/` with a `layout.tsx` that wraps it in the portal shell; tabs inside a section
+are real routes, so they can be linked to and work without JavaScript.
 
 ## Public (no account)
 
-| Route | File | Purpose |
-| --- | --- | --- |
-| `/login` | `app/(auth)/login` | Sign in. Shows notices after sign-up, confirmation or reset (`?notice=`). Signed-in users are redirected to `/`. |
-| `/signup` | `app/(auth)/signup` | Create an account: name, work email, job title, department, office, password with confirmation and a policy hint. |
-| `/verify-email` | `app/(auth)/verify-email` | Landing page for the confirmation link. Confirming is a button press, not a link visit, so mail scanners cannot use the token up. |
-| `/resend-verification` | `app/(auth)/resend-verification` | Ask for a new confirmation email. |
-| `/forgot-password` | `app/(auth)/forgot-password` | Ask for a password reset link. |
-| `/reset-password` | `app/(auth)/reset-password` | Choose a new password from a reset link. |
-| `/api/health` | `app/api/health/route.ts` | `{"status":"ok"}` when the database can be read; never cached. |
+| Route | Purpose |
+| --- | --- |
+| `/login` | Sign in. Shows notices after sign-up, confirmation or reset (`?notice=`). Signed-in users go to `/overview`. |
+| `/signup` | Create an account: name, work email, job title, department, office, password with confirmation and a policy hint. |
+| `/verify-email` | Landing page for the confirmation link. Confirming is a button press, not a link visit, so mail scanners cannot use the token up. |
+| `/resend-verification` | Ask for a new confirmation email. |
+| `/forgot-password` | Ask for a password reset link. |
+| `/reset-password` | Choose a new password from a reset link. |
+| `/api/health` | `{"status":"ok"}` when the database can be read; never cached. |
 
 ## Signed in
 
-| Route | Purpose | Content source |
+`/` redirects to `/overview`. A first sign-up lands on `/pims?welcome=1`.
+
+| Route | Purpose | Data |
 | --- | --- | --- |
-| `/` Overview | Welcome hero, shortcut tiles and the next public holidays | `lib/nav.ts`, `lib/holidays.ts`, the user row |
-| `/pims` | The person's own information: edit details, change password, see role and teams | `users`, `team_members` |
-| `/team` | Team Manager: the organisation tree (Entity → Teams → People), team cards and a searchable people directory | `entities`, `teams`, `team_members`, `users` |
-| `/team/[id]` | One team: lead, members, add or remove members, edit or delete (if allowed) | `teams`, `team_members` |
-| `/tools` | Tool catalogue with logos | `lib/tools.ts` |
-| `/calendar` | Month calendar with UAE (Dubai) and Egypt (Cairo) public holidays | `lib/holidays.ts` |
-| `/support` | IT toolkit and quick fixes | `lib/it-tools.ts`, `lib/support.ts` |
+| `/overview` | Greeting and live status; alerts (account status, password or tool access running out); the next holidays and the newest benefits | `users`, `tool_access`, `lib/data/holidays.ts`, `benefits` |
+| `/pims` | Profile: personal and work details, bio, password change | `users`, `teams` |
+| `/pims/contract` | Contract terms, leave allowance and printable documents (`/api/documents/contract/[doc]`) | `contracts` |
+| `/pims/equipment` | Devices, phone line and tool accounts; request equipment (opens a hardware ticket) | `devices`, `phone_lines`, `tool_access` |
+| `/pims/civil-status` | Marital status, spouse and children, and uploaded certificates | `family_members`, `documents` |
+| `/pims/insurance` | Medical and life cover, the medical card (`/api/documents/medical-card`) and beneficiaries | `insurance_policies`, `beneficiaries` |
+| `/tools` | Every tool by licence (`?filter=open\|paid\|external`) and group (AI or other) | `tools`, `lib/data/external-portals.ts` |
+| `/tools/new` | Tools added recently, by month; admins and managers add tools here | `tools` |
+| `/benefits` | Partner offers, filtered by `?category=`, with how to redeem them | `benefits` |
+| `/support` | Quick fixes, how tickets work, and a ticket form | `tickets` |
+| `/support/issues` | The person's tickets; open ones can be closed | `tickets` |
+| `/support/toolkit` | The IT toolkit by category | `lib/data/it-toolkit.ts` |
+| `/support/mobile` | Phone setup steps and what to do if a phone is lost | — |
+| `/calendar` | Holiday month grid (`?month=`, `?region=`, `?day=`), coming up, this month and the whole year | `lib/data/holidays.ts`, `leave_requests` |
+| `/calendar/leaves` | Balances, the leave request form, the person's requests (and their team's pending ones for approvers) and the policy | `leave_requests` |
+| `/calendar/sick-leave` | Sick balance, the report form with a certificate upload, and history | `leave_requests` |
+| `/teams` | Team cards, entities and, for admins and managers, forms to add a person, create a team and move people | `entities`, `teams`, `team_members`, `users` |
+| `/teams/chart` | Org chart: drag boxes to rearrange, click one for details (`?node=t3` opens a team) | same |
+| `/teams/people` | Breakdowns by team, office and role, and the people directory | same |
 
-### Overview
+Every Teams view takes `?q=` to search teams, people and emails.
 
-A hero with the person's name and, while their profile is incomplete, a link to finish it in PIMS; a tile for every module; and
-the next upcoming holidays. A first sign-up lands on `/pims?welcome=1` instead.
+## Notes by section
 
-### PIMS (personal information)
+### Calendar
 
-Editable: full name, job title, department, office, phone, start date, bio. Read-only: email, employee ID
-(`NV-0001` format), role, member-since and last sign-in. Includes **change password**, which requires the current
-password, applies the password policy and signs out every other session.
+Holidays cover 2027 for the UAE (Dubai) and Egypt (Cairo); lunar holidays are marked **expected**. A leave request
+skips weekends, public holidays and days already taken. The rules live in
+[`lib/leave-rules.ts`](../lib/leave-rules.ts) and are shared by the forms (to preview a request) and the Server Actions
+(to check it again). Two sick days or more need a medical certificate (PDF, JPG or PNG, up to 5 MB).
 
-### Team Manager
+### Teams
 
-- **Hierarchy view**: a connected tree. The root is the organisation; below it are entities (departments, companies or
-  business units), then teams, then the people in each team on their own line. Teams without an entity appear under
-  "Not in an entity". Search highlights matching people.
-- **Teams view**: cards with the lead, member count and an avatar stack.
-- **Directory**: everyone in the portal with job title, department, office, role and team count. Admins can change a
-  person's role here.
-- Actions available depend on role; see [roles-and-permissions.md](roles-and-permissions.md).
+Admins and managers see the whole company; a member sees the entities, their own team and its people. The org chart
+keeps dragged positions only until the page is left. Adding a person creates their account with a random password and
+emails them a reset link when email is set up.
 
-### Tools
+### Uploads
 
-Two top-level tabs, **Open source** and **Closed & paid**, each split into **AI tools** and **Other tools**. Each card
-shows a logo, name and one-line description with a link. Search filters across the lot.
-
-### Calendar and holidays
-
-A navigable month grid. UAE (Dubai) and Egypt (Cairo) holidays are different colours with a legend. Holidays that
-depend on the lunar calendar are flagged as **expected** because the final date is announced shortly before.
-Data covers 2026 and 2027; extend `lib/holidays.ts` each year.
-
-### IT and support
-
-An IT toolkit (remote help, diagnostics, network, recovery, security, utilities) with search, and a list of quick
-fixes for common problems.
-
-## Command palette
-
-`Ctrl K` / `⌘K` opens a palette listing every page from `lib/nav.ts` with its description. Arrow keys move, Enter
-opens, Escape closes.
+Certificates are checked by their first bytes, not their name, and stored under random names in
+`<data folder>/uploads/<user id>/`, next to the database.
