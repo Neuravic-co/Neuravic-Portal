@@ -76,3 +76,25 @@ export function createTeam(team: { name: string; description: string; entityId: 
 export function addToTeam(personId: number, teamId: number | null) {
   movePerson(personId, teamId);
 }
+
+export function emailTaken(email: string) {
+  return Boolean(db().prepare("SELECT 1 FROM users WHERE email = ? COLLATE NOCASE").get(email));
+}
+
+/**
+ * Adds a new colleague to a team. They get a password nobody knows, so they sign in for the first time through the
+ * password reset email the caller sends them.
+ */
+export function createPerson(person: { name: string; email: string; office: string; teamId: number | null; passwordHash: string }) {
+  return transaction(() => {
+    const database = db();
+    const id = Number(
+      database
+        .prepare("INSERT INTO users (employee_id, full_name, email, password_hash, office, email_verified_at) VALUES (?, ?, ?, ?, ?, ?)")
+        .run(`pending-${person.email}`, person.name, person.email, person.passwordHash, person.office, new Date().toISOString()).lastInsertRowid,
+    );
+    database.prepare("UPDATE users SET employee_id = ? WHERE id = ?").run(`NV-${String(id).padStart(4, "0")}`, id);
+    placePerson(id, person.teamId);
+    return id;
+  });
+}

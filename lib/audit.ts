@@ -11,9 +11,9 @@ export type AuditAction =
   | "password.reset.requested"
   | "password.reset"
   | "password.changed"
-  | "role.changed"
-  | "team.deleted"
-  | "entity.deleted";
+  | "person.added"
+  | "person.moved"
+  | "team.created";
 
 /**
  * Records who did something sensitive. Rows go in the `audit_log` table (read it with any SQLite tool). It must never

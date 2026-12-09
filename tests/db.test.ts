@@ -58,13 +58,13 @@ test("deleting a user removes their sessions and memberships but keeps teams", (
 });
 
 test("audit rows are written and long details are cut", () => {
-  audit({ id: 1, email: "a@b.co" }, "role.changed", "x".repeat(1000));
+  audit({ id: 1, email: "a@b.co" }, "person.moved", "x".repeat(1000));
   const row = db().prepare("SELECT action, actor_email, detail FROM audit_log ORDER BY id DESC LIMIT 1").get() as {
     action: string;
     actor_email: string;
     detail: string;
   };
-  assert.equal(row.action, "role.changed");
+  assert.equal(row.action, "person.moved");
   assert.equal(row.actor_email, "a@b.co");
   assert.equal(row.detail.length, 300);
 });
