@@ -120,7 +120,7 @@ export const en = {
         "Family bookings are allowed on most deals.",
       ],
     ],
-  },
+  } as Record<"food" | "home" | "tech" | "fitness" | "shopping" | "travel", [title: string, text: string, tips: string[]]>,
   bAboutT: "About this category",
   bTipsT: "Good to know",
   sup2: {

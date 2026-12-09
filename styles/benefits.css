@@ -1,0 +1,27 @@
+/* Benefits. The partner cards reuse the tool card and grid from Tools. */
+
+.deal--lg { flex: none; padding: 6px 10px; font-family: var(--font-display); font-size: 14px; }
+.benefit__text { line-height: 1.45; min-height: 38px; }
+.benefit__foot { border-top: 1px solid var(--line); padding-top: 10px; }
+.benefit__how { color: var(--blue); font-weight: 600; cursor: help; }
+.about-title { font-family: var(--font-display); font-size: 22px; }
+.tip { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.5; }
+.tip__n {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-grotesk);
+  font-weight: 600;
+  font-size: 13px;
+}
+.tip__n--lg { width: 34px; height: 34px; font-size: 15px; }
+
+@media (max-width: 700px) {
+  .redeem { grid-template-columns: minmax(0, 1fr); }
+}

@@ -117,7 +117,7 @@ export const ar: Dictionary = {
         "حجوزات العائلة مسموحة في أغلب العروض.",
       ],
     ],
-  },
+  } as Record<"food" | "home" | "tech" | "fitness" | "shopping" | "travel", [title: string, text: string, tips: string[]]>,
   bAboutT: "عن هذه الفئة",
   bTipsT: "من المفيد أن تعرف",
   sup2: {
