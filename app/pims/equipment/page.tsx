@@ -105,6 +105,7 @@ export default async function EquipmentPage() {
               </div>
             ))}
           </div>
+          {accounts.length === 0 ? <p className="empty">{t.emptyForNow}</p> : null}
         </section>
       </div>
     </div>

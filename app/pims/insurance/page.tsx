@@ -154,11 +154,17 @@ export default async function InsurancePage() {
                 </button>
               </form>
             ))}
-            <div className="section-head section-head--split fs-14" style={{ paddingTop: 4 }}>
-              <span className="muted">{t.shareL}</span>
-              <strong>{num(shareSum)}%</strong>
-            </div>
-            {shareSum !== 100 ? <p className="notice notice--warn notice--sm">{t.shareBad(num(shareSum))}</p> : null}
+            {beneficiaries.length === 0 ? (
+              <p className="empty">{t.emptyForNow}</p>
+            ) : (
+              <>
+                <div className="section-head section-head--split fs-14" style={{ paddingTop: 4 }}>
+                  <span className="muted">{t.shareL}</span>
+                  <strong>{num(shareSum)}%</strong>
+                </div>
+                {shareSum !== 100 ? <p className="notice notice--warn notice--sm">{t.shareBad(num(shareSum))}</p> : null}
+              </>
+            )}
           </section>
           <section className="tcard tcard--roomy gap-10">
             <CardTitle>{t.addBenefT}</CardTitle>
