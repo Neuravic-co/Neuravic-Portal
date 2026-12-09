@@ -1,0 +1,55 @@
+/* Overview: greeting, access rings, next day off and the latest tools, holidays and benefits. */
+
+.greeting { margin: 0; font-family: var(--font-display); font-size: 52px; line-height: 1.1; letter-spacing: -0.03em; }
+.greeting span { color: var(--blue); }
+
+.live { display: inline-flex; align-items: center; gap: 8px; }
+.live__dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; animation: neu-fade 1s ease-in-out infinite alternate; }
+
+.alert { flex-wrap: wrap; gap: 16px; border-color: transparent; }
+.alert__label { background: var(--bg); color: inherit; }
+.alert__text { flex: 1 1 240px; min-width: 0; }
+
+.access-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.access { gap: 16px; }
+.access__name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+.device-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.card-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.gap-0 { gap: 0; }
+
+.next-off {
+  border: 1px solid var(--navy-line);
+  border-radius: 24px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.next-off__title { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--periwinkle); }
+.next-off__date { font-family: var(--font-display); font-size: 56px; line-height: 1; }
+.next-off__name { font-size: 17px; font-weight: 600; }
+.next-off__then { border-top: 1px solid var(--navy-line); padding-top: 12px; color: var(--mist); }
+.next-off__button {
+  min-height: 44px;
+  border-radius: 999px;
+  background: var(--periwinkle);
+  color: var(--navy);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.next-off__button:hover { color: var(--navy); }
+
+.recent-tool { color: var(--ink); }
+.recent-tool:hover { color: var(--ink); }
+.recent-tool__meta { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 11px; white-space: nowrap; }
+.recent-tool__new { font-size: 10px; padding: 2px 8px; }
+
+.holiday-date { font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--blue); }
+.deal { font-weight: 600; color: #ffffff; background: var(--blue); border-radius: 10px; padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+
+@media (max-width: 700px) {
+  .greeting { font-size: 38px; }
+}

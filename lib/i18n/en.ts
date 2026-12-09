@@ -790,6 +790,7 @@ export const en = {
   nextHol: "New Year's Day · UAE",
   thenHol: "Then 7 Jan, Coptic Christmas · Egypt",
   openCal: "Open calendar",
+  thenOn: (d: Arg, n: Arg) => "Then " + d + ", " + n,
   pimsTitle: "PIMS",
   pimsSub: "Your personal information and account.",
   adminRole: "Administrator · Admin role · Dubai, UAE",

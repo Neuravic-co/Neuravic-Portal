@@ -29,6 +29,8 @@ export function i18n(lang: Lang) {
     locale,
     /** Picks the right half of an { en, ar } pair stored with the data. */
     pick: <T,>(value: { en: T; ar: T }) => value[lang],
+    /** Reads the column for this language from a row that stores both, e.g. local(tool, "category") → category_ar. */
+    local: <K extends string>(row: { [P in `${K}_en` | `${K}_ar`]: string }, key: K) => row[`${key}_${lang}`],
     num: (value: number) => value.toLocaleString(locale),
   };
 }

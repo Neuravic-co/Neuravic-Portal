@@ -775,6 +775,7 @@ export const ar: Dictionary = {
   nextHol: "رأس السنة الميلادية · الإمارات",
   thenHol: "ثم 7 يناير، عيد الميلاد القبطي · مصر",
   openCal: "فتح التقويم",
+  thenOn: (d: Arg, n: Arg) => "ثم " + d + "، " + n,
   pimsTitle: "PIMS",
   pimsSub: "معلوماتك الشخصية وحسابك.",
   adminRole: "مسؤول · دور المسؤول · دبي، الإمارات",

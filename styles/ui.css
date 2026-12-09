@@ -219,7 +219,6 @@ a.tool:hover { border-color: var(--blue); box-shadow: 0 6px 20px rgba(54, 91, 25
 .tone-quiet { background: var(--tile); color: var(--muted); }
 
 /* A coloured message box under a form or at the top of a section. */
-.notice { padding: 12px 16px; border-radius: 14px; font-weight: 600; }
 .notice--sm { padding: 10px 14px; border-radius: 12px; font-size: 14px; }
 .notice--plain { font-weight: 500; }
 .notice--dismiss { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

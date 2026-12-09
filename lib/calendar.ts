@@ -37,3 +37,8 @@ export const REGION_COLOR: Record<Region, string> = {
   Egypt: "#0F766E",
   Both: "linear-gradient(135deg,var(--blue) 0%,var(--blue) 50%,#0F766E 50%,#0F766E 100%)",
 };
+
+/** Holidays that have not ended yet, soonest first. */
+export function upcomingHolidays(today: string, holidays: Holiday[] = HOLIDAYS) {
+  return holidays.filter((holiday) => addDays(holiday.date, holiday.days - 1) >= today);
+}
