@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 /** The first account every browser test signs up with, so it is the admin. auth.spec.ts creates it; later specs sign in. */
 export const person = {
@@ -25,6 +25,12 @@ export async function signIn(page: Page, email: string, password: string) {
   await page.getByLabel("Work email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+/** Signs in with details that are right, and waits until the overview has opened. */
+export async function signedInAs(page: Page, email: string, password: string) {
+  await signIn(page, email, password);
+  await expect(page).toHaveURL(/\/overview$/);
 }
 
 /** Opens the account menu in the header and signs out. */

@@ -5,7 +5,8 @@ These are ideas, not commitments, ordered roughly by value.
 ## Security and accounts
 
 - Multi-factor authentication (TOTP or passkeys) and, later, single sign-on with the company identity provider.
-- Admin screens: deactivate or delete an account, force a password reset, view and filter the audit log.
+- Delete an account (blocking, forced password resets and the audit log are done; see Admin).
+- Change a person's role from the Admin screen.
 - Session list on PIMS ("signed in on 3 devices") with per-device sign-out.
 
 ## Organisation
@@ -24,11 +25,11 @@ These are ideas, not commitments, ordered roughly by value.
 ## Platform
 
 - Notifications (email digest of upcoming holidays or role changes).
-- Export and restore tooling for the database; scheduled backups documented per platform.
+- Include uploaded files in backups, and push backups to object storage.
 - Optional PostgreSQL backend for multi-instance deployments (the current design assumes one SQLite file).
 - Visual regression tests for both themes.
 
 ## Known limits today
 
-See [security.md](security.md#known-limits). In short: single instance, no MFA, no admin audit view, no account
-deactivation screen, and content lists are edited in code.
+See [security.md](security.md#known-limits). In short: single instance, no MFA, no account deletion, backups on
+the same disk unless copied away, and content lists are edited in code.

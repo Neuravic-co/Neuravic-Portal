@@ -35,7 +35,7 @@ export type UserRow = {
 
 const globalForDb = globalThis as unknown as { portalDb?: DatabaseSync };
 
-function databaseFile() {
+export function databaseFile() {
   const configured = process.env.PORTAL_DB_PATH;
   return configured ? resolve(/*turbopackIgnore: true*/ configured) : join(process.cwd(), "data", "portal.db");
 }

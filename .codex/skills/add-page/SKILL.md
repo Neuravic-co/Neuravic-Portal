@@ -21,6 +21,14 @@ Everything above, plus: a `layout.tsx` that re-exports `@nfe/components/layout/p
 in `nfe/components/layout/main-nav.tsx`, a `nav` label in both dictionaries, and `nfe/styles/<section>.css` imported
 from `nfe/app/globals.css`.
 
+## An admin-only page
+
+Call `requireAdmin()` (in `nbe/auth/session.ts`) instead of `requireUser()`: anyone else gets the not-found page, so
+the screen does not reveal itself. Put it under `nfe/app/admin/`, add the tab in `nfe/components/admin/admin-header.tsx`,
+and add the page to `PAGES` in `test/e2e/navigation.spec.ts`. Every action an admin takes that changes something is
+written with `audit()`: add the event to `AUDIT_ACTIONS` in `nbe/services/audit.ts` and its label to both dictionaries
+(`admin.actions`); a missing label is a compile error.
+
 ## A Server Action
 
 In `nbe/actions/<area>.ts`, in this order: parse with `nbe/utils/form.ts` → `requireUser()` → permission check
@@ -32,6 +40,13 @@ In `nbe/actions/<area>.ts`, in this order: parse with `nbe/utils/form.ts` → `r
 Add the table or column in `database/schema.ts` (`CREATE TABLE IF NOT EXISTS`, and `addColumn` for existing
 databases). Put the queries in `nbe/services/<area>.ts` with bound parameters. Add an integration test in
 `test/integration/`. Update `docs/data-model.md`.
+
+## Errors
+
+`nfe/app/not-found.tsx`, `error.tsx` and `global-error.tsx` already cover the whole app, in both languages (copy in
+the `problem` group of the dictionaries). In this Next.js version an error boundary receives `retry`, not `reset`. Do
+not add per-page copies; call `notFound()` for a missing record. Do not add a `loading.tsx`: it makes redirects and
+not-found answers go out with status 200 (the smoke test catches this).
 
 ## Rules that decide things
 

@@ -142,6 +142,6 @@ queries, and `nbe/rules/org.ts` builds every Teams view from that). Rows are cop
 
 ## Backup and restore
 
-The database is the only state. Back up the file (and its `-wal` file, or use `sqlite3 portal.db ".backup out.db"`)
-and treat copies as secrets: they hold password hashes and personal details. In Docker the data is the `portal-data`
-volume mounted at `/data`.
+The database is the only state, apart from uploaded files in `uploads/` beside it. The portal makes its own backups
+and has commands to make and restore them: see [deployment.md](deployment.md#backups). Copies hold password hashes and
+personal details, so treat them as secrets. In Docker the data is the `portal-data` volume mounted at `/data`.

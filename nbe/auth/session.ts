@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { db, type UserRow } from "../../database/index.ts";
 import { hashPassword } from "./password-hash.ts";
@@ -81,5 +81,12 @@ export const currentUser = cache(async (): Promise<User | null> => {
 export async function requireUser() {
   const user = await currentUser();
   if (!user) redirect("/login");
+  return user;
+}
+
+/** The signed-in admin. Anyone else gets the not-found page, so the admin screens do not reveal themselves. */
+export async function requireAdmin() {
+  const user = await requireUser();
+  if (user.role !== "admin") notFound();
   return user;
 }

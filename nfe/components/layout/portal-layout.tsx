@@ -20,7 +20,7 @@ export default async function PortalLayout({ children }: { children: React.React
             <BrandMark size={30} />
             <span>NEURAVIC</span>
           </Link>
-          <MainNav />
+          <MainNav admin={user.role === "admin"} />
           <AccountMenu name={user.full_name} email={user.email} initials={initials(user.full_name)} theme={theme} />
         </div>
       </header>

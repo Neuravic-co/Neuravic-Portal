@@ -17,7 +17,11 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    // Signing up creates the admin account every other spec signs in with, so it always runs first.
+    { name: "auth", testMatch: /auth\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+    { name: "portal", testIgnore: /auth\.spec\.ts/, dependencies: ["auth"], use: { ...devices["Desktop Chrome"] } },
+  ],
   webServer: {
     command: "node scripts/e2e-server.mjs",
     // Run from the repository root, where package.json and node_modules are.

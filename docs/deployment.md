@@ -10,6 +10,7 @@ Copy `.env.example` to `.env`. All are optional in development.
 | Variable | Purpose | Production guidance |
 | --- | --- | --- |
 | `PORTAL_DB_PATH` | Database file location (default `data/portal.db`; `/data/portal.db` in Docker) | Keep on a persistent volume |
+| `PORTAL_BACKUP`, `PORTAL_BACKUP_DIR`, `PORTAL_BACKUP_KEEP`, `PORTAL_BACKUP_EVERY_HOURS` | Automatic backups: `off` switches them off; folder (default `backups` beside the database); how many to keep (14); hours between backups (24) | Leave on; see [Backups](#backups) |
 | `PORTAL_ALLOWED_EMAIL_DOMAINS` | Comma-separated domains allowed to sign up, e.g. `neuravic.com` | Set this |
 | `PORTAL_ALLOW_OPEN_SIGNUP` | `true` lets any address sign up when no domains are listed | Leave off unless an admin exists and you accept open sign-up |
 | `PORTAL_ALLOW_UNVERIFIED_EMAIL` | `true` lets an allowed domain sign up without confirmation | Leave off; set up email instead |
@@ -56,8 +57,43 @@ the Docker `HEALTHCHECK`, CI and `scripts/smoke.mjs`.
 
 ## Backups
 
-Back up the database as in [data-model.md](data-model.md#backup-and-restore). Test a restore occasionally. Treat
-every copy as a secret.
+The portal backs itself up. Shortly after it starts, and then every 24 hours, it writes a consistent copy of the
+database with SQLite's `VACUUM INTO` (safe while the portal is in use) to a `backups` folder beside the database
+(`/data/backups` in Docker), and keeps the newest 14. The settings are in the table above.
+
+- **See and make backups:** Admin › Backups lists them, makes one on demand, and downloads one.
+- **Make one from the command line:** `npm run db:backup` (set `PORTAL_DB_PATH` to point at the database).
+- **Keep a copy somewhere else.** The automatic backups sit on the same disk or volume as the database, so they
+  protect against mistakes and corruption but not against losing the volume. Download one now and then (Admin ›
+  Backups), or copy `/data/backups` off the host on a schedule.
+- **What is not included:** uploaded files (sick-leave certificates, marriage and birth certificates) live in
+  `uploads/` beside the database and are not part of the database copy. Back up that folder too, or snapshot the
+  whole volume.
+- **Treat every copy as a secret.** It holds everyone's password hashes and personal details. Each download is
+  written to the audit log.
+
+### Restore a backup
+
+Stop the portal first; restoring while it runs would be overwritten or corrupt the file.
+
+```bash
+# From a checkout, with the portal stopped (PORTAL_DB_PATH points at the database):
+npm run db:restore                      # lists the backups
+npm run db:restore -- portal-2027-01-04T10-20-30-123Z.db
+```
+
+The script checks the backup opens and passes SQLite's integrity check, keeps the current database next to it as
+`portal.db.before-restore-<time>` (so the restore can be undone), removes leftover `-wal` and `-shm` files, and puts
+the backup in place. In Docker the image has no scripts, so use the volume directly:
+
+```bash
+docker compose -f deployment/docker-compose.yml stop portal
+docker compose -f deployment/docker-compose.yml run --rm --no-deps --entrypoint sh portal -c \
+  "cp /data/portal.db /data/portal.db.before-restore && cp /data/backups/NAME.db /data/portal.db && rm -f /data/portal.db-wal /data/portal.db-shm"
+docker compose -f deployment/docker-compose.yml up -d portal
+```
+
+Test a restore on a copy occasionally, so you know it works before you need it.
 
 ## Upgrades
 

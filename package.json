@@ -20,6 +20,8 @@
     "docker:up": "docker compose -f deployment/docker-compose.yml up -d --build",
     "docker:down": "docker compose -f deployment/docker-compose.yml down",
     "docker:mail": "docker compose -f deployment/docker-compose.yml up -d mailpit",
+    "db:backup": "node --conditions=react-server --disable-warning=ExperimentalWarning scripts/db-backup.ts",
+    "db:restore": "node --conditions=react-server --disable-warning=ExperimentalWarning scripts/db-restore.ts",
     "smoke": "node scripts/smoke.mjs",
     "skills:sync": "node scripts/sync-skills.mjs",
     "skills:check": "node scripts/sync-skills.mjs --check"

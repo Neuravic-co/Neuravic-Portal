@@ -34,6 +34,7 @@ nfe/                 Frontend: the Next.js app
   public/            Static files (logo)
   proxy.ts           Per-request Content Security Policy with a nonce
   next.config.ts     Standalone output, security headers, repository root for tracing
+  instrumentation.ts Starts the automatic database backups when the server starts
 nbe/                 Backend: everything that runs on the server
   actions/           Server Actions, one file per area (auth, email, profile, pims, tools, support, leaves, teams)
   auth/              Sessions, password hashing and policy, roles, rate limits, email tokens
@@ -43,7 +44,7 @@ nbe/                 Backend: everything that runs on the server
   data/              Fixed lists: holidays, IT toolkit, external portals, contract documents, brand logos
   i18n/              English and Arabic copy, and the server-side helpers
   utils/             Form parsing and formatting
-database/            SQLite connection, schema and migrations, reference data
+database/            SQLite connection, schema and migrations, reference data, backup and restore
 test/
   unit/              Tests of pure logic (node --test)
   integration/       Services against a temporary SQLite database (node --test)

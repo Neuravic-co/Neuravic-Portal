@@ -24,6 +24,7 @@ admins and managers; it is the check behind every row marked "Admin, Manager" be
 | Add a tool | Yes | Yes | No |
 | See every team, the full org chart and the whole directory | Yes | Yes | Own team only |
 | Add a person, create a team, move a person | Yes | Yes | No |
+| Admin section: block or unblock accounts, force a password reset, sign someone out, read the audit log, back up and download the database | Yes | No | No |
 
 ## Rules
 
@@ -32,7 +33,11 @@ admins and managers; it is the check behind every row marked "Admin, Manager" be
 - A member who becomes a team's lead is made a manager.
 - Team names are unique, case-insensitive. A sub-team belongs to its parent's entity.
 - People added, people moved and teams created are written to the audit log.
-- An account with `account_status = 'blocked'` cannot sign in.
+- An account with `account_status = 'blocked'` cannot sign in. Blocking also ends its sessions, and nobody can block
+  themselves or force their own password reset.
+- Forcing a password reset makes the current password unusable, signs the person out, and emails a single-use link. It
+  is refused when email is not set up, because the person would have no way back in.
+- Blocking, unblocking, forced resets, ending sessions, making a backup and downloading one are all written to the audit log.
 
 ## Adding a permission
 

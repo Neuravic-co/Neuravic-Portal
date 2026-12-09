@@ -46,6 +46,7 @@ Imports use `@nfe/*`, `@nbe/*` and `@database`. The backend never imports from t
 | `/benefits` | Benefits | Partner offers by category, with how to redeem them |
 | `/support` | IT & support | Quick fixes, tickets to IT (`/support/issues`), the IT toolkit and mobile setup |
 | `/calendar` | Calendar | Public holidays for Dubai and Cairo, leave requests (`/calendar/leaves`) and sick leave (`/calendar/sick-leave`) |
+| `/admin` | Admin | Admins only: accounts (block, force a password reset), the audit log, and database backups |
 | `/teams` | Teams | Team cards and management, a draggable org chart (`/teams/chart`) and the people directory (`/teams/people`) |
 
 ## Run it

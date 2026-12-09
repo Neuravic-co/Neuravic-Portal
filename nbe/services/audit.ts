@@ -1,19 +1,29 @@
 import "server-only";
 import { db } from "../../database/index.ts";
 
-export type AuditAction =
-  | "signup.admin"
-  | "signin.blocked"
-  | "signin.success"
-  | "signin.failed"
-  | "signup"
-  | "email.verified"
-  | "password.reset.requested"
-  | "password.reset"
-  | "password.changed"
-  | "person.added"
-  | "person.moved"
-  | "team.created";
+/** Every kind of event the audit log records. The admin screen and its labels are built from this list. */
+export const AUDIT_ACTIONS = [
+  "signup.admin",
+  "signup",
+  "email.verified",
+  "signin.success",
+  "signin.failed",
+  "signin.blocked",
+  "password.reset.requested",
+  "password.reset",
+  "password.reset.forced",
+  "password.changed",
+  "person.added",
+  "person.moved",
+  "team.created",
+  "account.blocked",
+  "account.unblocked",
+  "sessions.ended",
+  "backup.created",
+  "backup.downloaded",
+] as const;
+
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
 /**
  * Records who did something sensitive. Rows go in the `audit_log` table (read it with any SQLite tool). It must never

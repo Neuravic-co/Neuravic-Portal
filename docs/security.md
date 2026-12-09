@@ -78,8 +78,8 @@ Multi-stage build, non-root user, only `/data` writable (a volume), `read_only: 
 
 - **Single instance.** SQLite and database-backed limits assume one host. Do not run several replicas on separate disks.
 - **No multi-factor authentication or SSO yet.** See [roadmap.md](roadmap.md).
-- **No admin UI for the audit log.** Read it with SQLite tools.
-- **No account deletion or deactivation screen** for admins.
+- **No account deletion.** Admins can block an account (which ends its sessions) but not delete it.
+- **Backups share the database's disk.** Download or copy them off the host; uploaded files are not in the database copy. See [deployment.md](deployment.md#backups).
 - **Fingerprint callers are coarse.** Without a trusted proxy, many people on the same browser and language share the tight limit; per-account and global limits still apply.
 
 ## Operating guidance
@@ -87,6 +87,6 @@ Multi-stage build, non-root user, only `/data` writable (a volume), `read_only: 
 1. Put HTTPS in front (the cookie is Secure-only in production) and set `PORTAL_TRUST_PROXY=true` only if the proxy overwrites `X-Forwarded-For`.
 2. Set `PORTAL_ALLOWED_EMAIL_DOMAINS`, `PORTAL_BASE_URL` and SMTP (with `SMTP_REQUIRE_TLS=true`) before opening sign-up.
 3. Sign up the intended admin first.
-4. Back up the volume and treat backups as secrets.
-5. Review the audit log for repeated `signin.failed` or `signin.blocked`.
+4. Keep copies of the backups off the host, and treat them as secrets (Admin › Backups).
+5. Review the audit log (Admin › Audit log) for repeated `signin.failed` or `signin.blocked`.
 6. Merge Dependabot updates and keep CI green.

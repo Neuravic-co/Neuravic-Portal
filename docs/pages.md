@@ -44,6 +44,28 @@ are real routes, so they can be linked to and work without JavaScript.
 
 Every Teams view takes `?q=` to search teams, people and emails.
 
+## Admin (admins only)
+
+The Admin section is in the header for admins only. Anyone else who opens these addresses sees the not-found page.
+
+| Route | Purpose | Data |
+| --- | --- | --- |
+| `/admin/people` | Every account with team, role, status and last sign-in (`?q=`, `?status=blocked`). Block or unblock, force a password reset (needs email), sign out everywhere | `users`, `sessions`, `email_tokens` |
+| `/admin/audit` | The audit log, newest first, filtered by `?action=` and searched with `?q=`, 50 per page (`?page=`) | `audit_log` |
+| `/admin/backups` | Database backups: make one now, download one (`/api/admin/backups/[name]`), schedule and what is not included | files in the backups folder |
+
+## Error pages
+
+- `nfe/app/not-found.tsx`: the page for an address that does not exist (status 404). It is also what a member sees on
+  an admin page.
+- `nfe/app/error.tsx`: a page failed while rendering. Offers "Try again" and a link home, and shows the error's
+  reference (`digest`) to match the server log. Server error details are never sent to the browser.
+- `nfe/app/global-error.tsx`: the root layout itself failed. Shown in English and Arabic together because it has no
+  language cookie to read.
+
+There is deliberately no `loading.tsx`: it makes Next.js start streaming before a page decides, so a redirect to the
+sign-in page or a not-found answer would be sent with status 200 instead of 307 or 404.
+
 ## Notes by section
 
 ### Calendar

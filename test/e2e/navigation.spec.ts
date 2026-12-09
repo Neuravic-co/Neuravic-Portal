@@ -22,6 +22,9 @@ const PAGES = [
   "/teams",
   "/teams/chart",
   "/teams/people",
+  "/admin/people",
+  "/admin/audit",
+  "/admin/backups",
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -55,7 +58,18 @@ test("switching to Arabic makes the page right to left, and back to English undo
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
 });
 
-test("a page that does not exist shows the not-found page", async ({ page }) => {
+test("a page that does not exist shows the branded not-found page", async ({ page }) => {
   const response = await page.goto("/no-such-page");
   expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "We could not find that page" })).toBeVisible();
+  await page.getByRole("link", { name: "Go to the overview" }).click();
+  await expect(page).toHaveURL(/\/overview$/);
+});
+
+test("the not-found page speaks Arabic when Arabic is chosen", async ({ page }) => {
+  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByRole("button", { name: "العربية" }).click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.goto("/no-such-page");
+  await expect(page.getByRole("heading", { name: "تعذّر العثور على هذه الصفحة" })).toBeVisible();
 });

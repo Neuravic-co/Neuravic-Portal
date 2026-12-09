@@ -30,6 +30,7 @@ development database with sample people, teams and records (see the README for t
 | `npm run docker:up` / `docker:down` | Build and start, or stop, the portal and Mailpit in Docker |
 | `npm run docker:mail` | Start only Mailpit, for email flows during `npm run dev` |
 | `npm run skills:sync` / `skills:check` | Copy `.claude/skills` to `.codex/skills`, or check they match |
+| `npm run db:backup` / `db:restore` | Back up the database now, or restore a backup with the portal stopped (see [deployment.md](deployment.md#backups)) |
 | `npm run smoke` | HTTP checks against a running server: health, headers, CSP nonce, redirects |
 
 ## Tests
@@ -49,14 +50,18 @@ Three layers in `test/`; use the lowest one that can show the behaviour (the `wr
 | | `test/integration/support-and-tools.test.ts` | Tickets and the tool catalogue |
 | | `test/integration/people.test.ts`, `team.test.ts` | Adding people, teams, what a member sees |
 | | `test/integration/email-tokens.test.ts`, `rate-limit.test.ts` | Single-use tokens, limits |
+| | `test/integration/backup.test.ts` | Backup is complete and intact, pruning, restore, refusing bad files, safe names |
+| | `test/integration/admin.test.ts` | Searching accounts, blocking, forced reset, the audit log filter and paging |
 | Browser | `test/e2e/auth.spec.ts` | Sign-up, confirmation and reset emails (read from Mailpit), sign-in, sign-out, themes |
 | | `test/e2e/navigation.spec.ts` | Every signed-in page opens, navigation, Arabic and right to left, 404 |
 | | `test/e2e/calendar.spec.ts`, `support.spec.ts`, `teams.spec.ts` | Leave requests, tickets, creating teams and adding people |
+| | `test/e2e/admin.spec.ts` | Admin hidden from members, blocking and unblocking, the audit log, backing up and downloading |
 
 Unit and integration tests run with `--conditions=react-server` so `server-only` modules import cleanly. Integration
 tests each use their own temporary database (`test/integration/support.ts`). Browser tests use
 `scripts/e2e-server.mjs` with an empty database on port 5180 and one worker (they share a rate limiter); `auth.spec.ts`
-runs first and creates the admin account the other specs sign in with.
+runs first (it is its own Playwright project that the others depend on) and creates the admin account the other specs
+sign in with.
 
 ## Conventions
 
