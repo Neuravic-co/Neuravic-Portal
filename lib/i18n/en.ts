@@ -183,7 +183,7 @@ export const en = {
           "Keep notifications on for Slack only.",
         ],
       ],
-    ],
+    ] as [title: string, steps: string[]][],
     lostT: "Lost or stolen phone",
     lostH: "Tell IT straight away.",
     lost: [

@@ -73,6 +73,7 @@ textarea.fld { padding: 10px 14px; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
 }
 .btn:hover { color: #ffffff; }
 .btn-2 {
@@ -86,6 +87,7 @@ textarea.fld { padding: 10px 14px; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
 }
 .btn-2:hover { color: var(--ink); }
 .btn:disabled,

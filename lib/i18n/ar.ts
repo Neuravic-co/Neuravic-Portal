@@ -168,7 +168,7 @@ export const ar: Dictionary = {
         "تطبيقات العمل",
         ["ثبّت Slack وJira وBitwarden.", "سجّل الدخول بالدخول الموحد.", "أبقِ الإشعارات لتطبيق Slack فقط."],
       ],
-    ],
+    ] as [title: string, steps: string[]][],
     lostT: "هاتف مفقود أو مسروق",
     lostH: "أبلغ تقنية المعلومات فوراً.",
     lost: [

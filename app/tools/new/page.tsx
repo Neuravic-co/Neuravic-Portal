@@ -36,7 +36,8 @@ export default async function ToolsAddedPage() {
             <p className="muted">{t.toolsAddedSub}</p>
           </div>
           <Link href="/tools" className="btn-2">
-            <span className="flip">←</span>&nbsp;{t.backTools}
+            <span className="flip">←</span>
+            {t.backTools}
           </Link>
         </div>
         <div className="grid grid--4 gap-12 stats">
