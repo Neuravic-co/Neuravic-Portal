@@ -7,7 +7,7 @@ import { CONTRACT_DOCUMENTS, type ContractDocument } from "@/lib/data/contract-d
 import { shortDate } from "@/lib/format";
 import { getI18n } from "@/lib/i18n/server";
 import { getContract } from "@/lib/services/contract";
-import { LEAVE_ALLOWANCE, LEAVE_TYPES } from "@/lib/services/leaves";
+import { LEAVE_ALLOWANCE, LEAVE_TYPES } from "@/lib/leave-rules";
 import { placementOf } from "@/lib/services/profile";
 
 export const metadata: Metadata = { title: "Contract details" };

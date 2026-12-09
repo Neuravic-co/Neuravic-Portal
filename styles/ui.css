@@ -31,6 +31,8 @@
 .h1 { margin: 0; font-family: var(--font-display); font-size: 36px; letter-spacing: -0.02em; }
 .h2 { margin: 0; font-family: var(--font-display); font-size: 20px; }
 .muted { color: var(--muted); margin: 0; }
+/* The label above a group of buttons, styled like a field label. */
+.field-title { font-weight: 500; }
 .eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .mono { font-family: monospace; }
 .fs-12 { font-size: 12px; }

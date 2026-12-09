@@ -29,7 +29,7 @@ export function TicketForm() {
           </select>
         </label>
         <div className="col gap-6">
-          <span style={{ fontWeight: 500 }}>{t.priorityL}</span>
+          <span className="field-title">{t.priorityL}</span>
           <input type="hidden" name="priority" value={priority} />
           <div className="seg seg-sm" role="group" aria-label={t.priorityL}>
             {PRIORITIES.map((id) => (

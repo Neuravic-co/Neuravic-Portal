@@ -1,13 +1,6 @@
 import "server-only";
 import { db, plain } from "../db/index.ts";
-
-export type LeaveType = "annual" | "sick" | "casual" | "emergency" | "unpaid" | "wfh";
-export type LeavePart = "full" | "am" | "pm";
-export type LeaveStatus = "pending" | "approved" | "rejected";
-
-/** Days a year for each leave type; 0 means no fixed limit. */
-export const LEAVE_ALLOWANCE: Record<LeaveType, number> = { annual: 21, sick: 14, casual: 6, emergency: 3, unpaid: 0, wfh: 0 };
-export const LEAVE_TYPES = Object.keys(LEAVE_ALLOWANCE) as LeaveType[];
+import type { LeavePart, LeaveStatus, LeaveType } from "../leave-rules.ts";
 
 export type LeaveRequest = {
   id: number;
