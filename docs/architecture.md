@@ -11,7 +11,7 @@
 | Icons | Inline SVG paths (`nfe/components/ui/icon.tsx`); brand logos from `simple-icons` | No icon library. |
 | Fonts | `next/font/google`: Inter, Space Grotesk, Noto Sans Arabic | Self-hosted at build time, so the CSP allows fonts from `'self'` only. |
 | Email | `nodemailer` | Optional; enabled by `SMTP_HOST`. |
-| Tests | `node --test` (unit and database), Playwright (browser) | See [development.md](development.md). |
+| Tests | `node --test` (unit and integration), Playwright (browser) | See [development.md](development.md). |
 
 ## Folder layout
 
@@ -45,13 +45,15 @@ nbe/                 Backend: everything that runs on the server
   utils/             Form parsing and formatting
 database/            SQLite connection, schema and migrations, reference data
 test/
-  unit/              Unit and database tests (node --test)
-  e2e/               Playwright browser tests
+  unit/              Tests of pure logic (node --test)
+  integration/       Services against a temporary SQLite database (node --test)
+  e2e/               Playwright browser tests, with helpers in e2e/support/
   playwright.config.ts
 deployment/          Dockerfile and docker-compose.yml (portal + Mailpit)
 scripts/             seed-demo.ts, smoke.mjs, e2e-server.mjs
 docs/                This documentation
-.claude/skills/      Project skills for Claude Code (clean-code)
+.claude/skills/      Project skills for Claude Code: clean-code, write-tests, add-page
+.codex/skills/       The same skills for Codex (copied by npm run skills:sync)
 .github/             CI, CD, CodeQL, Dependabot, SECURITY.md
 ```
 

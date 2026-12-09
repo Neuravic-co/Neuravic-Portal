@@ -20,7 +20,7 @@ Follow these rules for every change. When a rule and existing code disagree, fol
 | `nbe/i18n/` | English and Arabic copy | `nbe` |
 | `nbe/utils/` | Small shared helpers (form parsing, formatting) | `nbe` |
 | `database/` | Connection, schema, migrations, reference data | `database` |
-| `test/unit/`, `test/e2e/` | `node --test` tests and Playwright tests | anything |
+| `test/unit/`, `test/integration/`, `test/e2e/` | `node --test` tests and Playwright tests (see the `write-tests` skill) | anything |
 
 - `nbe/` and `database/` never import from `nfe/`.
 - A component used by one section lives in `nfe/components/<section>/`; shared ones in `nfe/components/ui/`.
@@ -88,4 +88,4 @@ npm run build              # when routes, config or server code changed
 npm run test:e2e           # when sign-in, sign-up or the shell changed (after a build)
 ```
 
-Update `docs/` when behaviour, routes, roles, data or folders change.
+Update `docs/` when behaviour, routes, roles, data or folders change. After editing any skill, run `npm run skills:sync`.

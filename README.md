@@ -26,11 +26,11 @@ do the job.
 | `nfe/` | Frontend: the Next.js app (routes, components, styles, public files) |
 | `nbe/` | Backend: Server Actions, auth, services, business rules, email, copy in both languages |
 | `database/` | SQLite connection, schema, migrations and reference data |
-| `test/` | Unit and database tests (`test/unit`) and browser tests (`test/e2e`) |
+| `test/` | Unit (`test/unit`), integration (`test/integration`) and browser (`test/e2e`) tests |
 | `deployment/` | `Dockerfile` and `docker-compose.yml` |
 | `scripts/` | Demo seed, smoke test, browser-test server |
 | `docs/` | How the portal works, in detail |
-| `.claude/skills/` | Project skills for Claude Code |
+| `.claude/skills/`, `.codex/skills/` | Project skills for Claude Code and Codex (same files; `npm run skills:sync` copies one to the other) |
 
 Imports use `@nfe/*`, `@nbe/*` and `@database`. The backend never imports from the frontend. See
 [docs/architecture.md](docs/architecture.md) for the full layout.

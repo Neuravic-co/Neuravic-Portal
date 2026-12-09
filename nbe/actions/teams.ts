@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { audit } from "../services/audit.ts";
 import { createToken } from "../auth/email-tokens.ts";
+import { isCompanyEmail } from "../auth/email-domains.ts";
 import { canManage } from "../auth/roles.ts";
 import { hashPassword, requireUser } from "../auth/session.ts";
 import { OFFICES } from "../data/profile.ts";
@@ -31,6 +32,7 @@ export async function addPersonAction(_previous: FormState, form: FormData): Pro
   const values = { name: text(form, "name", 120), email: text(form, "email", 200).toLowerCase(), team: text(form, "team", 12) };
   if (values.name.length < 2) return { error: t.errName, values };
   if (!EMAIL_PATTERN.test(values.email)) return { error: t.errEmail, values };
+  if (!isCompanyEmail(values.email)) return { error: t.errCompanyEmail, values };
   if (emailTaken(values.email)) return { error: t.errDup, values };
 
   const teamId = teamIdFrom(values.team);

@@ -6,6 +6,7 @@ import { audit } from "../services/audit.ts";
 import { checkPassword, decoy, endSession, hashPassword, startSession, upgradeHash } from "../auth/session.ts";
 import { clientKey } from "../auth/client-key.ts";
 import { createToken } from "../auth/email-tokens.ts";
+import { allowedEmailDomains, isCompanyEmail } from "../auth/email-domains.ts";
 import { alreadyRegisteredMessage, mailEnabled, sendMail, verifyEmailMessage } from "../email/mail.ts";
 import { db, transaction, type UserRow } from "../../database/index.ts";
 import { EMAIL_PATTERN, secret, text, type FormState } from "../utils/form.ts";
@@ -28,12 +29,8 @@ const SIGNUP_ATTEMPTS_ALL = 300;
  * anyone may join; otherwise the first stranger to find a fresh deployment would become its admin.
  */
 function signupPolicy(email: string): "ok" | "closed" | "domain" | "unverifiable" {
-  const allowed = (process.env.PORTAL_ALLOWED_EMAIL_DOMAINS ?? "")
-    .split(",")
-    .map((domain) => domain.trim().toLowerCase())
-    .filter(Boolean);
-  if (allowed.length > 0) {
-    if (!allowed.includes(email.split("@")[1] ?? "")) return "domain";
+  if (allowedEmailDomains().length > 0) {
+    if (!isCompanyEmail(email)) return "domain";
     // A company domain only means something if the person owns that mailbox, which takes a confirmation email.
     const unverified = process.env.NODE_ENV === "production" && !mailEnabled() && process.env.PORTAL_ALLOW_UNVERIFIED_EMAIL !== "true";
     return unverified ? "unverifiable" : "ok";

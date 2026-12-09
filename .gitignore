@@ -37,7 +37,6 @@ next-env.d.ts
 # Checkout-local execution profile and tool state; never publish them.
 /.sites-runtime/
 /.agents/
-/.codex/
 /outputs/
 /work/
 *.tsbuildinfo
@@ -84,9 +83,11 @@ desktop.ini
 # Caches and tool state
 .eslintcache
 .turbo/
-# Claude Code: share the project skills, keep personal settings local
+# Claude Code and Codex: share the project skills, keep personal settings local
 .claude/*
 !.claude/skills/
+.codex/*
+!.codex/skills/
 *.tmp
 *.swp
 .cache/

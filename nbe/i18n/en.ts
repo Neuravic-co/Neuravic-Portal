@@ -608,6 +608,7 @@ export const en = {
   okTeam: (n: Arg) =>n+" team created.",
   errEmail: "Enter a valid work email.",
   errDup: "Someone with this email already exists.",
+  errCompanyEmail: "Use a company email address.",
   okMoved: (p: Arg, t: Arg) =>p+" moved to "+t+".",
   alreadyIn: (p: Arg, t: Arg) =>p+" is already in "+t+".",
   openChart: "View in chart",

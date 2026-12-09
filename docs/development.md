@@ -24,28 +24,39 @@ development database with sample people, teams and records (see the README for t
 | `npm run build` / `npm start` | Production build and server |
 | `npm run lint` | ESLint (Next config) |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Unit and database tests with `node --test` |
+| `npm test` | Unit and integration tests with `node --test` (`npm run test:unit`, `npm run test:integration` for one layer) |
 | `npm run test:e2e` | Playwright browser tests (needs `npx playwright install chromium` once, and a build first) |
 | `npm run seed:demo` | Sample data for a development database; refuses to run in production |
 | `npm run docker:up` / `docker:down` | Build and start, or stop, the portal and Mailpit in Docker |
 | `npm run docker:mail` | Start only Mailpit, for email flows during `npm run dev` |
+| `npm run skills:sync` / `skills:check` | Copy `.claude/skills` to `.codex/skills`, or check they match |
 | `npm run smoke` | HTTP checks against a running server: health, headers, CSP nonce, redirects |
 
 ## Tests
 
-| Where | Covers |
-| --- | --- |
-| `test/unit/db.test.ts` | Schema, migrations, transactions |
-| `test/unit/password-hash.test.ts`, `password-policy.test.ts` | Hashing, cost upgrades, policy rules |
-| `test/unit/rate-limit.test.ts` | Windows, limits, sweeping |
-| `test/unit/email-tokens.test.ts` | Single use, expiry, purpose |
-| `test/unit/mail.test.ts` | Templates, base URL, header safety |
-| `test/unit/roles.test.ts`, `team.test.ts` | Permissions and team queries |
-| `test/unit/form.test.ts` | Form parsing helpers |
-| `test/e2e/auth.spec.ts` | Sign-up, confirmation and reset emails (read from Mailpit), sign-in, sign-out, themes |
+Three layers in `test/`; use the lowest one that can show the behaviour (the `write-tests` skill has the details).
 
-Unit tests run with `--conditions=react-server` so `server-only` modules import cleanly, and use a temporary database.
-Browser tests use `scripts/e2e-server.mjs` with an empty database on port 5180, one worker (they share a rate limiter).
+| Layer | Where | Covers |
+| --- | --- | --- |
+| Unit | `test/unit/leave-rules.test.ts`, `calendar.test.ts` | Leave planning, working days, holidays, regions |
+| | `test/unit/org.test.ts` | What each role sees of the org chart, tree order, search |
+| | `test/unit/format.test.ts` | Dates, initials, rings, HTML escaping |
+| | `test/unit/email-domains.test.ts` | Company email domains |
+| | `test/unit/password-hash.test.ts`, `password-policy.test.ts` | Hashing, cost upgrades, policy rules |
+| | `test/unit/mail.test.ts`, `roles.test.ts`, `form.test.ts` | Email templates, permissions, form parsing |
+| Integration | `test/integration/db.test.ts` | Schema, migrations, transactions, cascades |
+| | `test/integration/leaves.test.ts` | Requests, who reviews what, one decision only |
+| | `test/integration/support-and-tools.test.ts` | Tickets and the tool catalogue |
+| | `test/integration/people.test.ts`, `team.test.ts` | Adding people, teams, what a member sees |
+| | `test/integration/email-tokens.test.ts`, `rate-limit.test.ts` | Single-use tokens, limits |
+| Browser | `test/e2e/auth.spec.ts` | Sign-up, confirmation and reset emails (read from Mailpit), sign-in, sign-out, themes |
+| | `test/e2e/navigation.spec.ts` | Every signed-in page opens, navigation, Arabic and right to left, 404 |
+| | `test/e2e/calendar.spec.ts`, `support.spec.ts`, `teams.spec.ts` | Leave requests, tickets, creating teams and adding people |
+
+Unit and integration tests run with `--conditions=react-server` so `server-only` modules import cleanly. Integration
+tests each use their own temporary database (`test/integration/support.ts`). Browser tests use
+`scripts/e2e-server.mjs` with an empty database on port 5180 and one worker (they share a rate limiter); `auth.spec.ts`
+runs first and creates the admin account the other specs sign in with.
 
 ## Conventions
 

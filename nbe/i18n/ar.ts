@@ -593,6 +593,7 @@ export const ar: Dictionary = {
   okTeam: (n: Arg) =>"تم إنشاء فريق "+n+".",
   errEmail: "أدخل بريد عمل صالحاً.",
   errDup: "يوجد شخص بهذا البريد بالفعل.",
+  errCompanyEmail: "استخدم عنوان بريد الشركة.",
   okMoved: (p: Arg, t: Arg) =>"تم نقل "+p+" إلى "+t+".",
   alreadyIn: (p: Arg, t: Arg) =>p+" موجود بالفعل في "+t+".",
   openChart: "عرض في المخطط",

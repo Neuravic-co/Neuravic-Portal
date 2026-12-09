@@ -12,13 +12,17 @@
     "start": "next start nfe -p 5174",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --conditions=react-server --disable-warning=ExperimentalWarning --test \"test/unit/*.test.ts\"",
-    "smoke": "node scripts/smoke.mjs",
+    "test": "node --conditions=react-server --disable-warning=ExperimentalWarning --test \"test/unit/*.test.ts\" \"test/integration/*.test.ts\"",
+    "test:unit": "node --conditions=react-server --disable-warning=ExperimentalWarning --test \"test/unit/*.test.ts\"",
+    "test:integration": "node --conditions=react-server --disable-warning=ExperimentalWarning --test \"test/integration/*.test.ts\"",
     "test:e2e": "playwright test -c test/playwright.config.ts",
     "seed:demo": "node --conditions=react-server --disable-warning=ExperimentalWarning scripts/seed-demo.ts",
     "docker:up": "docker compose -f deployment/docker-compose.yml up -d --build",
     "docker:down": "docker compose -f deployment/docker-compose.yml down",
-    "docker:mail": "docker compose -f deployment/docker-compose.yml up -d mailpit"
+    "docker:mail": "docker compose -f deployment/docker-compose.yml up -d mailpit",
+    "smoke": "node scripts/smoke.mjs",
+    "skills:sync": "node scripts/sync-skills.mjs",
+    "skills:check": "node scripts/sync-skills.mjs --check"
   },
   "dependencies": {
     "next": "^16.4.2",
