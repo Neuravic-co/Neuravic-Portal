@@ -5,7 +5,7 @@ import { audit } from "../services/audit.ts";
 import { endOtherSessions, hashPassword, requireUser, verifyPassword } from "../auth/session.ts";
 import { passwordProblem } from "../auth/password-policy.ts";
 import { allowAttempt, clearAttempts } from "../auth/rate-limit.ts";
-import { db } from "../../database/index.ts";
+import { one, run } from "../../database/index.ts";
 import { secret, text, type FormState } from "../utils/form.ts";
 import { getI18n } from "../i18n/server.ts";
 import { saveBio as storeBio } from "../services/profile.ts";
@@ -14,7 +14,7 @@ export async function saveBio(_previous: FormState, form: FormData): Promise<For
   const user = await requireUser();
   const { t } = await getI18n();
   const bio = text(form, "bio", 600);
-  storeBio(user.id, bio);
+  await storeBio(user.id, bio);
   revalidatePath("/", "layout");
   return { success: t.saved, values: { bio } };
 }
@@ -33,21 +33,19 @@ export async function changePassword(_previous: FormState, form: FormData): Prom
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
 
   // Someone holding a stolen session must not be able to guess the current password without limit.
-  if (!allowAttempt(`password-change:${user.id}`, 5)) {
+  if (!(await allowAttempt(`password-change:${user.id}`, 5))) {
     return { error: "Too many attempts. Wait 15 minutes and try again." };
   }
-  const row = db().prepare("SELECT password_hash FROM users WHERE id = ?").get(user.id) as { password_hash: string };
+  const row = (await one<{ password_hash: string }>("SELECT password_hash FROM users WHERE id = $1", [user.id]))!;
   if (!(await verifyPassword(current, row.password_hash))) {
     return { fieldErrors: { current: "Your current password is not right." } };
   }
-  clearAttempts(`password-change:${user.id}`);
+  await clearAttempts(`password-change:${user.id}`);
 
-  db()
-    .prepare("UPDATE users SET password_hash = ?, password_changed_at = datetime('now') WHERE id = ?")
-    .run(await hashPassword(next), user.id);
+  await run("UPDATE users SET password_hash = $1, password_changed_at = $2 WHERE id = $3", [await hashPassword(next), new Date().toISOString(), user.id]);
   // A changed password must also end any session someone else may be holding.
   await endOtherSessions(user.id);
-  audit(user, "password.changed");
+  await audit(user, "password.changed");
   revalidatePath("/", "layout");
   return { success: "Your password is changed." };
 }

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "../auth/session.ts";
-import { text, type FormState } from "../utils/form.ts";
+import { idFrom, text, type FormState } from "../utils/form.ts";
 import { getI18n } from "../i18n/server.ts";
 import { addChild, removeChild } from "../services/family.ts";
 import { addBeneficiary, removeBeneficiary } from "../services/insurance.ts";
@@ -15,7 +15,7 @@ const refresh = () => revalidatePath("/pims", "layout");
 
 export async function setMaritalStatus(form: FormData) {
   const user = await requireUser();
-  saveMaritalStatus(user.id, asMarital(text(form, "status", 10)));
+  await saveMaritalStatus(user.id, asMarital(text(form, "status", 10)));
   refresh();
 }
 
@@ -27,14 +27,14 @@ export async function addChildRecord(_previous: FormState, form: FormData): Prom
   const values = { name, dob };
   if (name.length < 2) return { error: t.errName, values };
   if (!DATE_PATTERN.test(dob) || dob > new Date().toISOString().slice(0, 10)) return { error: t.errDob, values };
-  addChild(user.id, name, dob);
+  await addChild(user.id, name, dob);
   refresh();
   return { success: t.okKid(name) };
 }
 
 export async function removeChildRecord(form: FormData) {
   const user = await requireUser();
-  removeChild(user.id, Number(form.get("id")));
+  await removeChild(user.id, idFrom(form));
   refresh();
 }
 
@@ -47,14 +47,14 @@ export async function addBeneficiaryRecord(_previous: FormState, form: FormData)
   const values = { name, relation, share: text(form, "share", 3) };
   if (name.length < 2) return { error: t.errName, values };
   if (!Number.isInteger(share) || share < 1 || share > 100) return { error: t.errShare, values };
-  addBeneficiary(user.id, name, relation, share);
+  await addBeneficiary(user.id, name, relation, share);
   refresh();
   return { success: t.okBenef(name) };
 }
 
 export async function removeBeneficiaryRecord(form: FormData) {
   const user = await requireUser();
-  removeBeneficiary(user.id, Number(form.get("id")));
+  await removeBeneficiary(user.id, idFrom(form));
   refresh();
 }
 
@@ -62,18 +62,17 @@ export async function removeBeneficiaryRecord(form: FormData) {
 export async function requestEquipment(): Promise<FormState> {
   const user = await requireUser();
   const { t } = await getI18n();
-  createTicket(user.id, { category: "hardware", priority: "normal", subject: t.requestEqBtn, details: `Equipment request from ${user.full_name}.` });
+  await createTicket(user.id, { category: "hardware", priority: "normal", subject: t.requestEqBtn, details: `Equipment request from ${user.full_name}.` });
   revalidatePath("/support", "layout");
   return { success: t.reqSent };
 }
-
 
 export async function uploadFamilyDocument(_previous: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
   const kind: DocumentKind = form.get("kind") === "marriage" ? "marriage" : "birth";
   const saved = await storeUpload(user.id, form.get("file"));
   if ("problem" in saved) return { error: uploadProblemText((await getI18n()).t, saved.problem) };
-  addDocument(user.id, kind, saved.name, saved.stored);
+  await addDocument(user.id, kind, saved.name, saved.stored);
   refresh();
   return { success: saved.name };
 }

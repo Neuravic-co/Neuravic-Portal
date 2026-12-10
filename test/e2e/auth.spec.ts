@@ -169,6 +169,12 @@ test("an account must confirm its email before it can sign in", async ({ page, r
 test("forgot password sends one single-use link, and asking about an unknown address gives the same answer", async ({ page, request }) => {
   test.skip(!MAILPIT, "needs the Mailpit test mail server");
   await page.context().clearCookies();
+  // An account of its own: the later specs sign in as `person`, so that password must not change.
+  const forgetful = { name: "Farida Nabil", email: `farida.${Date.now()}@neuravic.test`, password: "copper-meadow-lantern-64" };
+  await page.goto("/signup");
+  await fillSignUp(page, { ...forgetful, confirm: forgetful.password });
+  await expect(page).toHaveURL(/\/login\?notice=check-email$/);
+  await confirmEmail(page, request, forgetful.email);
   const SENT = /If an account exists for that address, we have emailed it a link/;
 
   await page.goto("/forgot-password");
@@ -177,11 +183,11 @@ test("forgot password sends one single-use link, and asking about an unknown add
   await expect(page.getByText(SENT)).toBeVisible();
 
   await page.goto("/forgot-password");
-  await page.getByLabel("Work email").fill(person.email);
+  await page.getByLabel("Work email").fill(forgetful.email);
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByText(SENT)).toBeVisible();
 
-  const link = linkIn(await emailTo(request, person.email, "Reset your Neuravic Portal password"), "/reset-password");
+  const link = linkIn(await emailTo(request, forgetful.email, "Reset your Neuravic Portal password"), "/reset-password");
   await page.goto(link);
   const next = "harbour-lantern-violet-52";
   await page.getByLabel("New password", { exact: true }).fill("password123456");
@@ -195,12 +201,12 @@ test("forgot password sends one single-use link, and asking about an unknown add
   await page.getByRole("button", { name: "Set new password" }).click();
   await expect(page).toHaveURL(/\/login\?notice=password-reset$/);
 
-  await signIn(page, person.email, person.password);
+  await signIn(page, forgetful.email, forgetful.password);
   await expect(page.locator(".notice--bad")).toHaveText("The email or password is not right.");
-  await signIn(page, person.email, next);
+  await signIn(page, forgetful.email, next);
   await expect(page).toHaveURL(/\/overview$/);
-  person.password = next;
   await signOut(page);
+  await expect(page).toHaveURL(/\/login$/);
 
   // The same link cannot be used again.
   await page.goto(link);

@@ -24,7 +24,6 @@ const PAGES = [
   "/teams/people",
   "/admin/people",
   "/admin/audit",
-  "/admin/backups",
 ];
 
 test.beforeEach(async ({ page }) => {

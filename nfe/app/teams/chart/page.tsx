@@ -14,7 +14,7 @@ export default async function ChartPage({ searchParams }: { searchParams: Promis
   const { t, num } = await getI18n();
   const params = await searchParams;
   const query = params.q?.slice(0, 80) ?? "";
-  const org = orgView(getOrganisation(), user, query);
+  const org = orgView(await getOrganisation(), user, query);
 
   const teamsCount = (n: number) => `${num(n)} ${t.teamsWordL}`;
   const childTeams = (parent: string) => org.teams.filter((team) => org.parentOf(team) === parent);

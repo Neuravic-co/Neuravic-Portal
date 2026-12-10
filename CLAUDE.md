@@ -1,6 +1,6 @@
 # Neuravic Portal: notes for Claude
 
-The internal Neuravic portal: Next.js 16 and React 19 in `nfe/`, the server side in `nbe/`, SQLite in `database/`.
+The internal Neuravic portal: Next.js 16 and React 19 in `nfe/`, the server side in `nbe/`, PostgreSQL in `database/`.
 Read [README.md](README.md) first, and [docs/](docs/README.md) for details.
 
 ## Next.js
@@ -19,6 +19,7 @@ writing framework-level code, read the relevant guide in `node_modules/next/dist
 ## Commands (run from the repository root)
 
 ```bash
+npm run db:up                  # local PostgreSQL in Docker (needed by dev and tests)
 npm run dev                    # http://localhost:5174
 npm run lint && npm run typecheck && npm test
 npm run build && npm run test:e2e

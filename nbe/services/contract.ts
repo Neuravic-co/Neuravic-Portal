@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "../../database/index.ts";
+import { one } from "../../database/index.ts";
 
 export type Contract = {
   contract_ref: string;
@@ -25,7 +25,6 @@ const COLUMNS = `contract_ref, job_ref, offer_ref, position, reports_to, grade, 
   transport_allowance, job_posted_on, applied_on, interviewed_on, offer_sent_on, offer_accepted_on, signed_on, review_on`;
 
 /** The person's employment contract, or null when the People team has not added it yet. */
-export function getContract(userId: number): Contract | null {
-  const row = db().prepare(`SELECT ${COLUMNS} FROM contracts WHERE user_id = ?`).get(userId) as Contract | undefined;
-  return row ? { ...row } : null;
+export async function getContract(userId: number) {
+  return (await one<Contract>(`SELECT ${COLUMNS} FROM contracts WHERE user_id = $1`, [userId])) ?? null;
 }

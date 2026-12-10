@@ -12,7 +12,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
   const { token } = await searchParams;
   const { t } = await getI18n();
   const value = typeof token === "string" ? token : "";
-  const valid = findToken(value, "verify") !== null;
+  const valid = (await findToken(value, "verify")) !== null;
 
   return valid ? (
     <>

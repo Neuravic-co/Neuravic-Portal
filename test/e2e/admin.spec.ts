@@ -13,18 +13,17 @@ test("a member can sign up, but the Admin section stays hidden and answers not f
   await fillSignUp(page, { ...mona, confirm: mona.password });
   if (MAILPIT) {
     await confirmEmail(page, request, mona.email);
-    await signIn(page, mona.email, mona.password);
+    await signedInAs(page, mona.email, mona.password);
   } else {
     await expect(page).toHaveURL(/\/pims\?welcome=1$/); // signed in, and the sign-up has finished
   }
   await page.goto("/overview");
   await expect(page.getByRole("link", { name: "Admin", exact: true })).toHaveCount(0);
-  for (const path of ["/admin/people", "/admin/audit", "/admin/backups"]) {
+  for (const path of ["/admin/people", "/admin/audit"]) {
     expect((await page.goto(path))?.status(), path).toBe(404);
     await expect(page.getByRole("heading", { name: "We could not find that page" }), path).toBeVisible();
-    await expect(page.locator("[data-account], [data-action], [data-backup]")).toHaveCount(0);
+    await expect(page.locator("[data-account], [data-action]")).toHaveCount(0);
   }
-  expect((await page.request.get("/api/admin/backups/portal-2027-01-04T10-00-01-000Z.db")).status()).toBe(404);
 });
 
 test("an admin sees the Admin section and everyone's accounts", async ({ page }) => {
@@ -89,23 +88,4 @@ test("the audit log shows what the admin did and can be filtered", async ({ page
 
   await page.goto("/admin/audit?q=no-such-text-anywhere");
   await expect(page.getByText("No events match.")).toBeVisible();
-});
-
-test("an admin can make a backup, download it, and nobody else can", async ({ page, playwright, baseURL }) => {
-  await signedInAs(page, person.email, person.password);
-  await page.goto("/admin/backups");
-  await page.getByRole("button", { name: "Back up now" }).click();
-  await expect(page.getByText("Backup made.")).toBeVisible();
-  const backup = page.locator("[data-backup]").first();
-  await expect(backup).toBeVisible();
-
-  const href = await backup.getByRole("link", { name: "Download" }).getAttribute("href");
-  const download = await page.request.get(href!);
-  expect(download.status()).toBe(200);
-  expect(download.headers()["content-disposition"]).toContain("attachment");
-  expect((await download.body()).subarray(0, 15).toString()).toBe("SQLite format 3");
-
-  const anonymous = await playwright.request.newContext({ baseURL });
-  expect((await anonymous.get(href!)).status()).toBe(404);
-  await anonymous.dispose();
 });

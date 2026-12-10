@@ -15,7 +15,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
   const params = await searchParams;
   const action = AUDIT_ACTIONS.find((known) => known === params.action) ?? "";
   const query = params.q?.slice(0, 80) ?? "";
-  const { rows, total, page, pages } = listAudit({ action, query, page: Number(params.page) });
+  const { rows, total, page, pages } = await listAudit({ action, query, page: Number(params.page) });
   const labels: Record<string, string> = t.admin.actions;
 
   const link = (target: number) => {

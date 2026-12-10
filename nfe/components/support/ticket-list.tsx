@@ -11,7 +11,7 @@ const TONE: Record<TicketStatus, string> = { open: "tone-warn", progress: "tone-
 export async function TicketList() {
   const user = await requireUser();
   const { t, locale, num } = await getI18n();
-  const tickets = listTickets(user.id);
+  const tickets = await listTickets(user.id);
   return (
     <section className="tcard tcard--roomy gap-6">
       <div className="section-head section-head--split" style={{ alignItems: "center", marginBottom: 4 }}>

@@ -1,8 +1,8 @@
 # Data model
 
-One SQLite file (default `data/portal.db`, or `PORTAL_DB_PATH`), opened once per server process in
-[`database/index.ts`](../database/index.ts). The schema is created with `CREATE TABLE IF NOT EXISTS` on first use, and `migrate()`
-upgrades databases made by earlier versions.
+PostgreSQL, reached through one connection pool per server process in
+[`database/index.ts`](../database/index.ts). Every table lives in the `portal` schema (`PORTAL_DB_SCHEMA`), apart from
+anything else in the same database. The schema and tables are created with `IF NOT EXISTS` on first use.
 
 ## Entity relationships
 
@@ -89,10 +89,11 @@ erDiagram
 | `team_members` | Team membership | Composite key; cascades. The app keeps one team per person |
 | `contracts`, `devices`, `phone_lines`, `tool_access` | PIMS contract and equipment records | One contract per person; tool access drives the overview's expiry alerts |
 | `family_members`, `insurance_policies`, `beneficiaries` | PIMS civil status and insurance | Spouse and children; medical and life policies; beneficiary shares |
-| `documents` | Uploaded family certificates | Stores the original name and the random stored name; the file sits in `uploads/` beside the database |
+| `documents` | Uploaded family certificates | Stores the original name and the random stored name of the file |
+| `files` | The contents of every upload | Certificates up to 4 MB, as `bytea`, under their random stored name |
 | `tools`, `benefits` | Tools and Benefits catalogues | Reference rows are seeded on start (`database/seed.ts`); admins and managers add tools |
 | `leave_requests` | Leave and sick-leave requests | `days` is a JSON array of dates; `certificate` is the stored name of a sick note |
-| `tickets` | Support tickets to IT | Shown as `IT-<id>` |
+| `tickets` | Support tickets to IT | Shown as `IT-<id>`, from `IT-1001` |
 | `email_tokens` | Single-use confirmation and reset links | One live token per user and purpose; SHA-256 only; 24 h (verify), 1 h (reset) |
 | `rate_limits` | Attempt timestamps per key | 15-minute window, swept every 500 inserts or 15 minutes, capped at 50,000 rows |
 | `audit_log` | Security trail | Append-only from the app; the actor survives as an email even if the user is deleted |
@@ -113,35 +114,34 @@ erDiagram
 `signup`, `signup.admin`, `signin.success`, `signin.failed`, `signin.blocked`, `email.verified`,
 `password.reset.requested`, `password.reset`, `password.changed`, `person.added`, `person.moved`, `team.created`.
 
-Read the log with any SQLite tool, for example `sqlite3 data/portal.db "SELECT * FROM audit_log ORDER BY id DESC LIMIT 50"`.
+Read the log in Admin › Audit log, or with any Postgres tool: `SELECT * FROM portal.audit_log ORDER BY id DESC LIMIT 50`.
 
-## Connection settings
+## Connection
 
-Set on open: `journal_mode=WAL`, `synchronous=NORMAL`, `foreign_keys=ON`, `busy_timeout=5000`, `trusted_schema=OFF`,
-`secure_delete=ON`. The folder is created `0700` and the file `0600` (ignored where the OS has no POSIX modes).
+The portal sets `search_path` to its schema when it connects, so queries name tables without a prefix. Connection
+poolers in transaction mode (such as Neon's `-pooler` address) do not allow that, so give it a direct connection:
+`DATABASE_URL_UNPOOLED` wins over `DATABASE_URL` when both are set. Each server process keeps at most 5 connections.
 
-## Migrations
+## Schema changes
 
-`migrate()` runs on every start and is idempotent. It adds any column an older database lacks (role, email
-confirmation, the PIMS profile fields, `marital_status`, `account_status`, `password_changed_at`, `teams.entity_id`,
-`teams.parent_id`), creates the indexes, and promotes the earliest account to admin if no admin exists.
-
-To change the schema: add the new column or table to `SCHEMA` for fresh databases, and add a guarded `ALTER TABLE`
-(check `PRAGMA table_info`) to `migrate()` for existing ones. Add a test in `test/unit/db.test.ts`.
+[`database/schema.ts`](../database/schema.ts) runs on the first query of every server process, under a lock so that two
+processes starting together take turns. `CREATE TABLE IF NOT EXISTS` does not change a table that exists: to add a
+column to one, also add `ALTER TABLE … ADD COLUMN IF NOT EXISTS …` after it. Add a test in `test/integration/`.
 
 ## Transactions
 
-`transaction(work)` wraps `BEGIN IMMEDIATE … COMMIT/ROLLBACK`. Use it whenever more than one statement must succeed
-together: account creation (including first-admin promotion), token creation and use, rate-limit checks, role and
-team changes.
+`await transaction(work)` runs everything `work` queries on one connection, and commits or rolls it all back. Use it
+whenever more than one statement must succeed together: account creation (including first-admin promotion), token
+creation, rate-limit checks, role and team changes. `lock(name)` inside a transaction makes others asking for the same
+name wait, which is how only one sign-up can become the first admin.
 
 ## Reading data
 
 Each area has its queries in `nbe/services/` (for example `getOrganisation()` reads entities, teams and people in three
-queries, and `nbe/rules/org.ts` builds every Teams view from that). Rows are copied to plain objects before reaching client components.
+queries, and `nbe/rules/org.ts` builds every Teams view from that). `query`, `one` and `run` in `database/index.ts`
+take values as `$1`, `$2` …
 
 ## Backup and restore
 
-The database is the only state, apart from uploaded files in `uploads/` beside it. The portal makes its own backups
-and has commands to make and restore them: see [deployment.md](deployment.md#backups). Copies hold password hashes and
-personal details, so treat them as secrets. In Docker the data is the `portal-data` volume mounted at `/data`.
+All state, including uploaded files, is in the database. Backups come from the database host: see
+[deployment.md](deployment.md#backups).

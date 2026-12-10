@@ -22,8 +22,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // A self-contained server in .next/standalone, which keeps the Docker image small.
-  output: "standalone",
+  // A self-contained server in .next/standalone, which keeps the Docker image small. Vercel packages the app itself.
+  output: process.env.VERCEL ? undefined : "standalone",
   // Trace and bundle files from the whole repository, not only nfe/.
   outputFileTracingRoot: repoRoot,
   turbopack: { root: repoRoot },
@@ -31,7 +31,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   // Tree-shake icon libraries so each page only ships the icons it uses.
-  experimental: { optimizePackageImports: ["lucide-react"] },
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+    // Room for a 4 MB certificate plus the rest of its form (the default is 1 MB; Vercel stops at 4.5 MB).
+    serverActions: { bodySizeLimit: "4.5mb" },
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

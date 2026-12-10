@@ -1,7 +1,7 @@
 # Security
 
-Report a vulnerability privately to the portal owners; do not open a public issue. Never commit `.env` files, the
-`data/` folder or any `*.db` file: they hold password hashes and personal details.
+Report a vulnerability privately to the portal owners; do not open a public issue. Never commit `.env` files or a
+database dump: they hold secrets, password hashes and personal details.
 
 What the portal does to protect data:
 
@@ -17,4 +17,4 @@ What the portal does to protect data:
 - Supply chain: every GitHub Action and the Docker base image are pinned by digest, CI scans the git history for secrets
   (TruffleHog) and the repository for vulnerabilities and misconfiguration (Trivy), and CodeQL and `npm audit` run on every pull request.
 - A nonce-based Content Security Policy, HSTS, frame, referrer and MIME-sniffing protections, and `no-store` on pages.
-- The database file is created with owner-only permissions; the Docker image runs as a non-root user on a read-only filesystem.
+- The portal's tables sit in their own database schema; the Docker image runs as a non-root user on a read-only filesystem.

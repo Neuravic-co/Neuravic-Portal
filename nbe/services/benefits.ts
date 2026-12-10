@@ -1,5 +1,5 @@
 import "server-only";
-import { db, plain } from "../../database/index.ts";
+import { query } from "../../database/index.ts";
 import type { BenefitCategory, BenefitCity } from "../../database/seed-data.ts";
 
 export type { BenefitCategory, BenefitCity };
@@ -20,5 +20,5 @@ export type Benefit = {
 };
 
 export function listBenefits() {
-  return plain<Benefit>(db().prepare("SELECT * FROM benefits ORDER BY id").all());
+  return query<Benefit>("SELECT * FROM benefits ORDER BY id");
 }

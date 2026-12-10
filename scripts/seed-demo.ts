@@ -5,7 +5,7 @@
  * Every demo account uses the password in DEMO_PASSWORD (default below). Sign in as zeyad.wael@neuravic.com (admin)
  * or mohamed.abssam@neuravic.com (member).
  */
-import { db, transaction } from "../database/index.ts";
+import { closeDatabase, one, run, transaction } from "../database/index.ts";
 import { hashPassword } from "../nbe/auth/password-hash.ts";
 
 if (process.env.NODE_ENV === "production") {
@@ -73,91 +73,92 @@ const ACCESS = [
   ["Jira", "2026-07-01", "2027-06-30"],
 ] as const;
 
-const database = db();
 const passwordHash = await hashPassword(PASSWORD);
-const teamId = (name: string) => (database.prepare("SELECT id FROM teams WHERE name = ?").get(name) as { id: number } | undefined)?.id ?? null;
+const teamId = async (name: string) => (await one<{ id: number }>("SELECT id FROM teams WHERE name = $1", [name]))?.id ?? null;
 
-transaction(() => {
+/** Fills one table row from an object whose keys are column names (all written in this file, never from input). */
+async function insert(table: string, row: Record<string, string | number | null>) {
+  const columns = Object.keys(row);
+  const places = columns.map((_, index) => `$${index + 1}`);
+  await run(`INSERT INTO ${table} (${columns.join(", ")}) VALUES (${places.join(", ")})`, Object.values(row));
+}
+
+await transaction(async () => {
   for (const person of PEOPLE) {
-    if (database.prepare("SELECT 1 FROM users WHERE email = ?").get(person.email)) {
+    if (await one("SELECT 1 FROM users WHERE email = $1", [person.email])) {
       console.log(`skip ${person.email} (exists)`);
       continue;
     }
     const record = RECORDS[person.email as keyof typeof RECORDS];
-    const id = Number(
-      database
-        .prepare(
-          `INSERT INTO users (employee_id, full_name, email, password_hash, job_title, department, office, role, created_at,
-                              email_verified_at, password_changed_at, start_date)
-           VALUES (?, ?, ?, ?, ?, 'Engineering', ?, ?, ?, ?, ?, '2026-01-12')`,
-        )
-        .run(`pending-${person.email}`, person.name, person.email, passwordHash, person.job, person.office, person.role, CREATED, CREATED, CREATED)
-        .lastInsertRowid,
-    );
-    database.prepare("UPDATE users SET employee_id = ? WHERE id = ?").run(record?.employeeId ?? `NV-EMP-${String(100 + id).padStart(4, "0")}`, id);
+    const { id } = (await one<{ id: number }>(
+      `INSERT INTO users (employee_id, full_name, email, password_hash, job_title, department, office, role, created_at,
+                          email_verified_at, password_changed_at, start_date)
+       VALUES ($1, $2, $3, $4, $5, 'Engineering', $6, $7, $8, $8, $8, '2026-01-12') RETURNING id`,
+      [`pending-${person.email}`, person.name, person.email, passwordHash, person.job, person.office, person.role, CREATED],
+    ))!;
+    await run("UPDATE users SET employee_id = $1 WHERE id = $2", [record?.employeeId ?? `NV-EMP-${String(100 + id).padStart(4, "0")}`, id]);
 
-    const team = teamId(person.team);
+    const team = await teamId(person.team);
     if (team !== null) {
-      database.prepare("INSERT OR IGNORE INTO team_members (team_id, user_id, added_at) VALUES (?, ?, ?)").run(team, id, CREATED);
-      if (person.leads) database.prepare("UPDATE teams SET lead_id = ? WHERE id = ?").run(id, team);
+      await run("INSERT INTO team_members (team_id, user_id, added_at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING", [team, id, CREATED]);
+      if (person.leads) await run("UPDATE teams SET lead_id = $1 WHERE id = $2", [id, team]);
     }
     if (!record) continue;
 
     const p = record.profile;
-    database
-      .prepare(
-        `UPDATE users SET dob = ?, nationality = ?, languages = ?, phone = ?, work_phone = ?, personal_email = ?, address = ?,
-                          emergency_contact = ?, marital_status = ? WHERE id = ?`,
-      )
-      .run(p.dob, p.nationality, p.languages, p.phone, p.work_phone, p.personal_email, p.address, p.emergency_contact, p.marital_status, id);
-
-    const c = record.contract;
-    database
-      .prepare(
-        `INSERT INTO contracts (user_id, contract_ref, job_ref, offer_ref, position, reports_to, grade, monthly_salary, yearly_salary,
-                                housing_allowance, transport_allowance, job_posted_on, applied_on, interviewed_on, offer_sent_on,
-                                offer_accepted_on, signed_on, review_on)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '2025-10-20', '2025-11-02', '2025-11-18', '2025-12-08', '2025-12-11', '2025-12-15', '2027-01-11')`,
-      )
-      .run(id, c.contract_ref, c.job_ref, c.offer_ref, c.position, c.reports_to, c.grade, c.monthly_salary, c.yearly_salary, c.housing_allowance, c.transport_allowance);
-
-    DEVICE_KINDS.forEach((kind, index) => {
-      database
-        .prepare("INSERT INTO devices (user_id, kind, model, asset_tag, serial, assigned_on) VALUES (?, ?, ?, ?, ?, ?)")
-        .run(id, kind, record.models[index], `NV-AST-${record.assets + index}`, record.serials[index], kind === "headset" ? "2026-01-14" : "2026-01-12");
-    });
-    const l = record.line;
-    database.prepare("INSERT INTO phone_lines (user_id, number, extension, carrier, plan, sim) VALUES (?, ?, ?, ?, ?, ?)").run(id, l.number, l.extension, l.carrier, l.plan, l.sim);
-    for (const [tool, granted, expires] of ACCESS) {
-      database.prepare("INSERT INTO tool_access (user_id, tool, granted_on, expires_on) VALUES (?, ?, ?, ?)").run(id, tool, granted, expires);
-    }
-
-    const policy = database.prepare(
-      `INSERT INTO insurance_policies (user_id, kind, provider, plan, policy_number, card_number, network, cover, valid_from, valid_to)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, '2026-01-12', '2027-01-11')`,
+    await run(
+      `UPDATE users SET dob = $1, nationality = $2, languages = $3, phone = $4, work_phone = $5, personal_email = $6, address = $7,
+                        emergency_contact = $8, marital_status = $9 WHERE id = $10`,
+      [p.dob, p.nationality, p.languages, p.phone, p.work_phone, p.personal_email, p.address, p.emergency_contact, p.marital_status, id],
     );
-    policy.run(id, "medical", "Daman Health", "Enhanced Plus", record.medical.policy, record.medical.card, "Daman Network 3 · UAE", "");
-    policy.run(id, "life", "Sukoon Insurance", "", record.life.policy, "", "", record.life.cover);
-    database.prepare("INSERT INTO beneficiaries (user_id, name, relation, share) VALUES (?, ?, ?, 100)").run(id, record.beneficiary.name, record.beneficiary.relation);
 
-    if (record.spouse) {
-      const s = record.spouse;
-      database.prepare("INSERT INTO family_members (user_id, relation, name, dob, nationality, since) VALUES (?, 'spouse', ?, ?, ?, ?)").run(id, s.name, s.dob, s.nationality, s.since);
+    await insert("contracts", {
+      user_id: id,
+      ...record.contract,
+      job_posted_on: "2025-10-20",
+      applied_on: "2025-11-02",
+      interviewed_on: "2025-11-18",
+      offer_sent_on: "2025-12-08",
+      offer_accepted_on: "2025-12-11",
+      signed_on: "2025-12-15",
+      review_on: "2027-01-11",
+    });
+
+    for (const [index, kind] of DEVICE_KINDS.entries()) {
+      await insert("devices", {
+        user_id: id,
+        kind,
+        model: record.models[index],
+        asset_tag: `NV-AST-${record.assets + index}`,
+        serial: record.serials[index],
+        assigned_on: kind === "headset" ? "2026-01-14" : "2026-01-12",
+      });
     }
-    for (const child of record.children) {
-      database.prepare("INSERT INTO family_members (user_id, relation, name, dob) VALUES (?, 'child', ?, ?)").run(id, child.name, child.dob);
-    }
+    await insert("phone_lines", { user_id: id, ...record.line });
+    for (const [tool, granted_on, expires_on] of ACCESS) await insert("tool_access", { user_id: id, tool, granted_on, expires_on });
 
-    const leave = database.prepare("INSERT INTO leave_requests (user_id, type, part, days, amount, status) VALUES (?, ?, 'full', ?, ?, ?)");
-    leave.run(id, "annual", JSON.stringify(["2027-02-15", "2027-02-16", "2027-02-17"]), 3, "approved");
-    leave.run(id, "sick", JSON.stringify(["2026-11-10"]), 1, "approved");
-    leave.run(id, "casual", JSON.stringify(["2027-03-04"]), 1, "pending");
+    const validity = { valid_from: "2026-01-12", valid_to: "2027-01-11" };
+    await insert("insurance_policies", {
+      user_id: id, kind: "medical", provider: "Daman Health", plan: "Enhanced Plus", policy_number: record.medical.policy,
+      card_number: record.medical.card, network: "Daman Network 3 · UAE", ...validity,
+    });
+    await insert("insurance_policies", { user_id: id, kind: "life", provider: "Sukoon Insurance", policy_number: record.life.policy, cover: record.life.cover, ...validity });
+    await insert("beneficiaries", { user_id: id, ...record.beneficiary, share: 100 });
 
-    const ticket = database.prepare("INSERT INTO tickets (user_id, category, priority, subject, status, created_at) VALUES (?, ?, ?, ?, ?, ?)");
-    ticket.run(id, "hardware", "low", "Replace laptop charger", "done", "2026-11-24T10:00:00.000Z");
-    ticket.run(id, "access", "normal", "GitHub access for the new repo", "progress", "2026-12-03T10:00:00.000Z");
+    if (record.spouse) await insert("family_members", { user_id: id, relation: "spouse", ...record.spouse });
+    for (const child of record.children) await insert("family_members", { user_id: id, relation: "child", ...child });
+
+    const leave = (type: string, days: string[], status: string) =>
+      insert("leave_requests", { user_id: id, type, part: "full", days: JSON.stringify(days), amount: days.length, status });
+    await leave("annual", ["2027-02-15", "2027-02-16", "2027-02-17"], "approved");
+    await leave("sick", ["2026-11-10"], "approved");
+    await leave("casual", ["2027-03-04"], "pending");
+
+    await insert("tickets", { user_id: id, category: "hardware", priority: "low", subject: "Replace laptop charger", status: "done", created_at: "2026-11-24T10:00:00.000Z" });
+    await insert("tickets", { user_id: id, category: "access", priority: "normal", subject: "GitHub access for the new repo", status: "progress", created_at: "2026-12-03T10:00:00.000Z" });
     console.log(`added ${person.email}`);
   }
 });
 
+await closeDatabase();
 console.log(`Done. Demo password: ${PASSWORD}`);

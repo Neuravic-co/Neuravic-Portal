@@ -1,5 +1,5 @@
 import "server-only";
-import { db, plain } from "../../database/index.ts";
+import { query, run } from "../../database/index.ts";
 
 export type Policy = {
   kind: "medical" | "life";
@@ -14,19 +14,19 @@ export type Policy = {
 };
 export type Beneficiary = { id: number; name: string; relation: string; share: number };
 
-export function getPolicies(userId: number) {
-  const rows = plain<Policy>(db().prepare("SELECT * FROM insurance_policies WHERE user_id = ?").all(userId));
+export async function getPolicies(userId: number) {
+  const rows = await query<Policy>("SELECT * FROM insurance_policies WHERE user_id = $1", [userId]);
   return { medical: rows.find((row) => row.kind === "medical") ?? null, life: rows.find((row) => row.kind === "life") ?? null };
 }
 
 export function listBeneficiaries(userId: number) {
-  return plain<Beneficiary>(db().prepare("SELECT id, name, relation, share FROM beneficiaries WHERE user_id = ? ORDER BY id").all(userId));
+  return query<Beneficiary>("SELECT id, name, relation, share FROM beneficiaries WHERE user_id = $1 ORDER BY id", [userId]);
 }
 
-export function addBeneficiary(userId: number, name: string, relation: string, share: number) {
-  db().prepare("INSERT INTO beneficiaries (user_id, name, relation, share) VALUES (?, ?, ?, ?)").run(userId, name, relation, share);
+export async function addBeneficiary(userId: number, name: string, relation: string, share: number) {
+  await run("INSERT INTO beneficiaries (user_id, name, relation, share) VALUES ($1, $2, $3, $4)", [userId, name, relation, share]);
 }
 
-export function removeBeneficiary(userId: number, beneficiaryId: number) {
-  db().prepare("DELETE FROM beneficiaries WHERE id = ? AND user_id = ?").run(beneficiaryId, userId);
+export async function removeBeneficiary(userId: number, beneficiaryId: number) {
+  await run("DELETE FROM beneficiaries WHERE id = $1 AND user_id = $2", [beneficiaryId, userId]);
 }

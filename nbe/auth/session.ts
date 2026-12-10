@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
-import { db, type UserRow } from "../../database/index.ts";
+import { one, run, type UserRow } from "../../database/index.ts";
 import { hashPassword } from "./password-hash.ts";
 
 export { checkPassword, hashPassword, verifyPassword } from "./password-hash.ts";
@@ -17,7 +17,7 @@ export type User = Omit<UserRow, "password_hash">;
 
 /** Replaces a stored hash with one at today's cost. Called after a successful sign-in with an older hash. */
 export async function upgradeHash(userId: number, password: string) {
-  db().prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(await hashPassword(password), userId);
+  await run("UPDATE users SET password_hash = $1 WHERE id = $2", [await hashPassword(password), userId]);
 }
 
 /** A fixed hash to compare against when the email is unknown, so both paths take the same time. */
@@ -32,10 +32,9 @@ const hashToken = (token: string) => createHash("sha256").update(token).digest("
 export async function startSession(userId: number) {
   const token = randomBytes(32).toString("base64url");
   const expires = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
-  const database = db();
-  database.prepare("DELETE FROM sessions WHERE expires_at < ?").run(Date.now());
-  database.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)").run(hashToken(token), userId, expires);
-  database.prepare("UPDATE users SET last_login_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?").run(userId);
+  await run("DELETE FROM sessions WHERE expires_at < $1", [Date.now()]);
+  await run("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)", [hashToken(token), userId, expires]);
+  await run("UPDATE users SET last_login_at = $1 WHERE id = $2", [new Date().toISOString(), userId]);
 
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
@@ -49,7 +48,7 @@ export async function startSession(userId: number) {
 export async function endSession() {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
-  if (token) db().prepare("DELETE FROM sessions WHERE token_hash = ?").run(hashToken(token));
+  if (token) await run("DELETE FROM sessions WHERE token_hash = $1", [hashToken(token)]);
   jar.delete(SESSION_COOKIE);
 }
 
@@ -57,25 +56,23 @@ export async function endSession() {
 export async function endOtherSessions(userId: number) {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   const keep = token ? hashToken(token) : "";
-  db().prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?").run(userId, keep);
+  await run("DELETE FROM sessions WHERE user_id = $1 AND token_hash != $2", [userId, keep]);
 }
 
 /** The signed-in user, or null. Cached for the length of one request. */
 export const currentUser = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  const row = db()
-    .prepare(
-      `SELECT u.id, u.employee_id, u.full_name, u.email, u.job_title, u.department, u.office, u.phone, u.start_date,
-              u.bio, u.role, u.created_at, u.last_login_at, u.email_verified_at, u.dob, u.nationality, u.languages,
-              u.marital_status, u.personal_email, u.address, u.emergency_contact, u.work_phone, u.account_status,
-              u.password_changed_at
-       FROM sessions s JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = ? AND s.expires_at > ?`,
-    )
-    .get(hashToken(token), Date.now()) as User | undefined;
-  // node:sqlite rows have no prototype; copy so the user can be passed to client components safely.
-  return row ? { ...row } : null;
+  const row = await one<User>(
+    `SELECT u.id, u.employee_id, u.full_name, u.email, u.job_title, u.department, u.office, u.phone, u.start_date,
+            u.bio, u.role, u.created_at, u.last_login_at, u.email_verified_at, u.dob, u.nationality, u.languages,
+            u.marital_status, u.personal_email, u.address, u.emergency_contact, u.work_phone, u.account_status,
+            u.password_changed_at
+     FROM sessions s JOIN users u ON u.id = s.user_id
+     WHERE s.token_hash = $1 AND s.expires_at > $2`,
+    [hashToken(token), Date.now()],
+  );
+  return row ?? null;
 });
 
 export async function requireUser() {

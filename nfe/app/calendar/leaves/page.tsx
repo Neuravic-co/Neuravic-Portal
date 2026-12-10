@@ -15,10 +15,10 @@ export default async function LeavesPage({ searchParams }: { searchParams: Promi
   const { t, num } = await getI18n();
   const { sent, start } = await searchParams;
 
-  const mine = listLeaves(user.id);
+  const mine = await listLeaves(user.id);
   const used = usedByType(mine);
   const taken = takenDays(mine);
-  const review = listPendingFor(user);
+  const review = await listPendingFor(user);
   const sentType = LEAVE_TYPES.find((type) => type === sent);
   const firstDay = start && /^\d{4}-\d{2}-\d{2}$/.test(start) ? start : nextFreeDay(addDays(todayIso(), 1), taken);
 

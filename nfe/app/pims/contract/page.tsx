@@ -20,11 +20,11 @@ const fileUrl = (doc: ContractDocument, download = false) => `/api/documents/con
 export default async function ContractPage() {
   const user = await requireUser();
   const { t, locale, num } = await getI18n();
-  const contract = getContract(user.id);
+  const contract = await getContract(user.id);
   if (!contract) return <p className="empty">{t.ctNote}</p>;
 
   const date = (iso: string) => shortDate(iso, locale);
-  const { team, entity } = placementOf(user.id);
+  const { team, entity } = await placementOf(user.id);
   const start = date(user.start_date || user.created_at);
   const office = t.offices[user.office as keyof typeof t.offices] ?? user.office;
 

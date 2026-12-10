@@ -10,7 +10,7 @@ export type SupportTab = "main" | "issues" | "toolkit" | "mobile";
 export async function SupportHeader({ current }: { current: SupportTab }) {
   const user = await requireUser();
   const { t, num } = await getI18n();
-  const open = listTickets(user.id).filter((ticket) => ticket.status !== "done").length;
+  const open = (await listTickets(user.id)).filter((ticket) => ticket.status !== "done").length;
   const tabs: { id: SupportTab; href: string; label: string; count?: number }[] = [
     { id: "main", href: "/support", label: t.sup2.tMain },
     { id: "issues", href: "/support/issues", label: t.sup2.tIssues, count: open || undefined },

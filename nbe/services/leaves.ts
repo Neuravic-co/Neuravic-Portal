@@ -1,5 +1,5 @@
 import "server-only";
-import { db, plain } from "../../database/index.ts";
+import { one, query, run } from "../../database/index.ts";
 import type { LeavePart, LeaveStatus, LeaveType } from "../rules/leave-rules.ts";
 
 export type LeaveRequest = {
@@ -22,45 +22,44 @@ const SELECT = `SELECT r.id, r.user_id, u.full_name AS person, r.type, r.part, r
                 FROM leave_requests r JOIN users u ON u.id = r.user_id`;
 
 /** The person's own requests, oldest first. */
-export function listLeaves(userId: number) {
-  return plain<Row>(db().prepare(`${SELECT} WHERE r.user_id = ? ORDER BY r.id`).all(userId)).map(toRequest);
+export async function listLeaves(userId: number) {
+  return (await query<Row>(`${SELECT} WHERE r.user_id = $1 ORDER BY r.id`, [userId])).map(toRequest);
 }
 
 /**
  * Other people's requests waiting for this approver: everyone's for an admin, the members of the teams they lead for a
  * manager, none for anyone else.
  */
-export function listPendingFor(approver: { id: number; role: string }) {
+export async function listPendingFor(approver: { id: number; role: string }) {
   if (approver.role === "admin") {
-    return plain<Row>(db().prepare(`${SELECT} WHERE r.status = 'pending' AND r.user_id != ? ORDER BY r.id`).all(approver.id)).map(toRequest);
+    return (await query<Row>(`${SELECT} WHERE r.status = 'pending' AND r.user_id != $1 ORDER BY r.id`, [approver.id])).map(toRequest);
   }
   if (approver.role !== "manager") return [];
-  return plain<Row>(
-    db()
-      .prepare(
-        `${SELECT} WHERE r.status = 'pending' AND r.user_id != ? AND r.user_id IN (
-           SELECT m.user_id FROM team_members m JOIN teams t ON t.id = m.team_id WHERE t.lead_id = ?)
-         ORDER BY r.id`,
-      )
-      .all(approver.id, approver.id),
-  ).map(toRequest);
+  const rows = await query<Row>(
+    `${SELECT} WHERE r.status = 'pending' AND r.user_id != $1 AND r.user_id IN (
+       SELECT m.user_id FROM team_members m JOIN teams t ON t.id = m.team_id WHERE t.lead_id = $1)
+     ORDER BY r.id`,
+    [approver.id],
+  );
+  return rows.map(toRequest);
 }
 
-export function createLeave(userId: number, request: Pick<LeaveRequest, "type" | "part" | "days" | "amount" | "note" | "certificate" | "status">) {
-  db()
-    .prepare("INSERT INTO leave_requests (user_id, type, part, days, amount, note, certificate, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-    .run(userId, request.type, request.part, JSON.stringify(request.days), request.amount, request.note, request.certificate, request.status);
+export async function createLeave(userId: number, request: Pick<LeaveRequest, "type" | "part" | "days" | "amount" | "note" | "certificate" | "status">) {
+  await run(
+    "INSERT INTO leave_requests (user_id, type, part, days, amount, note, certificate, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+    [userId, request.type, request.part, JSON.stringify(request.days), request.amount, request.note, request.certificate, request.status],
+  );
 }
 
-export function findLeave(id: number) {
-  const row = db().prepare(`${SELECT} WHERE r.id = ?`).get(id) as Row | undefined;
-  return row ? toRequest({ ...row }) : null;
+export async function findLeave(id: number) {
+  const row = await one<Row>(`${SELECT} WHERE r.id = $1`, [id]);
+  return row ? toRequest(row) : null;
 }
 
-export function decideLeave(id: number, status: "approved" | "rejected", deciderId: number) {
-  db().prepare("UPDATE leave_requests SET status = ?, decided_by = ? WHERE id = ? AND status = 'pending'").run(status, deciderId, id);
+export async function decideLeave(id: number, status: "approved" | "rejected", deciderId: number) {
+  await run("UPDATE leave_requests SET status = $1, decided_by = $2 WHERE id = $3 AND status = 'pending'", [status, deciderId, id]);
 }
 
-export function deleteLeave(id: number) {
-  db().prepare("DELETE FROM leave_requests WHERE id = ?").run(id);
+export async function deleteLeave(id: number) {
+  await run("DELETE FROM leave_requests WHERE id = $1", [id]);
 }

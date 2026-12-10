@@ -31,7 +31,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   const user = await requireUser();
   const { t, num } = await getI18n();
   const query = (await searchParams).q?.slice(0, 80) ?? "";
-  const org = orgView(getOrganisation(), user, query);
+  const org = orgView(await getOrganisation(), user, query);
 
   const total = Math.max(1, org.people.length);
   const most = Math.max(1, ...org.teams.map((team) => org.membersOf(team.id).length));

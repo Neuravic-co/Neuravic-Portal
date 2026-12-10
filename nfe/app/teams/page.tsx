@@ -13,7 +13,7 @@ export default async function TeamsPage({ searchParams }: { searchParams: Promis
   const user = await requireUser();
   const { t, num } = await getI18n();
   const query = (await searchParams).q?.slice(0, 80) ?? "";
-  const org = orgView(getOrganisation(), user, query);
+  const org = orgView(await getOrganisation(), user, query);
 
   const shown = org.teams.filter(org.teamMatches);
   const most = Math.max(1, ...org.teams.map((team) => org.membersOf(team.id).length));

@@ -23,11 +23,11 @@ export async function addToolAction(_previous: FormState, form: FormData): Promi
     licence: text(form, "licence", 60),
   } as const;
   if (!values.name) return { error: t.errName, values };
-  if (toolExists(values.name)) return { error: t.errToolExists, values };
+  if (await toolExists(values.name)) return { error: t.errToolExists, values };
   if (values.url && !URL_PATTERN.test(values.url)) return { error: t.errUrl, values };
 
   const category = values.category || (values.group === "ai" ? t.groupAi : t.groupOther);
-  addTool(
+  await addTool(
     {
       name: values.name,
       kind: values.kind,

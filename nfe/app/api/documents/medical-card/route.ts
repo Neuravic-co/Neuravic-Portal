@@ -8,7 +8,7 @@ import { getPolicies } from "@nbe/services/insurance";
 export async function GET() {
   const user = await currentUser();
   if (!user) return new Response("Sign in first.", { status: 401 });
-  const { medical } = getPolicies(user.id);
+  const { medical } = await getPolicies(user.id);
   if (!medical) return new Response("Not found.", { status: 404 });
   const { t, locale } = await getI18n();
 

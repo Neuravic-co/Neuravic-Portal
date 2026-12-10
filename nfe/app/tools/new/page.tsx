@@ -15,7 +15,7 @@ const FRESH_DAYS = 14;
 export default async function ToolsAddedPage() {
   const user = await requireUser();
   const { t, locale, local, num } = await getI18n();
-  const added = listTools()
+  const added = (await listTools())
     .filter((tool): tool is Tool & { added_on: string } => Boolean(tool.added_on))
     .sort((a, b) => b.added_on.localeCompare(a.added_on));
   const fresh = (tool: { added_on: string }) => daysUntil(tool.added_on) > -FRESH_DAYS;

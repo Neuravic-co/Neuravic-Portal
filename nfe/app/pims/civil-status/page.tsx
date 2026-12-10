@@ -18,8 +18,8 @@ export default async function CivilStatusPage() {
   const { t, locale, num } = await getI18n();
   const date = (iso: string) => shortDate(iso, locale);
   const marital = asMarital(user.marital_status);
-  const { spouse, children, members } = familyOf(user, marital);
-  const documents = listDocuments(user.id);
+  const { spouse, children, members } = await familyOf(user, marital);
+  const documents = await listDocuments(user.id);
   const lastUpload = (kind: "marriage" | "birth") => {
     const doc = documents.findLast((item) => item.kind === kind);
     return doc ? `${doc.file_name} · ${t.uploadedOn(date(doc.uploaded_at))}` : undefined;

@@ -9,7 +9,7 @@ import { placementOf, profileComplete } from "@nbe/services/profile";
 export async function PimsHero() {
   const user = await requireUser();
   const { t, locale } = await getI18n();
-  const { team } = placementOf(user.id);
+  const { team } = await placementOf(user.id);
   const done = profileComplete(user);
   const office = t.offices[user.office as keyof typeof t.offices] ?? user.office;
   const facts = [

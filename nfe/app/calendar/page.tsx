@@ -38,7 +38,7 @@ export default async function HolidaysPage({ searchParams }: { searchParams: Pro
   const holidays = holidaysFor(region);
   const marks = holidayDays(holidays);
   const leaves = new Map<string, LeaveRequest>();
-  for (const request of listLeaves(user.id)) for (const d of request.days) leaves.set(d, request);
+  for (const request of await listLeaves(user.id)) for (const d of request.days) leaves.set(d, request);
 
   const holidayName = (h: Holiday) => pick(h.name);
   const meta = (h: Holiday) => `${t.regionName[h.region]}${h.days > 1 ? ` · ${num(h.days)} ${t.days}` : ""}${h.expected ? ` · ${t.expected}` : ""}`;

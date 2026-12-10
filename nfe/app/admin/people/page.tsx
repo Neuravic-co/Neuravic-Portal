@@ -16,7 +16,7 @@ export default async function AdminPeoplePage({ searchParams }: { searchParams: 
   const params = await searchParams;
   const query = params.q?.slice(0, 80) ?? "";
   const status: AccountStatus | "all" = params.status === "blocked" ? "blocked" : "all";
-  const accounts = listAccounts({ query, status });
+  const accounts = await listAccounts({ query, status });
   const notice = NOTICES.find((code) => code === params.notice);
 
   return (

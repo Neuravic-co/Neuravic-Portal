@@ -72,7 +72,7 @@ async function HolidaysBand({ region }: { region: RegionFilter }) {
 async function LeavesBand({ sick }: { sick: boolean }) {
   const user = await requireUser();
   const { t, num } = await getI18n();
-  const mine = listLeaves(user.id);
+  const mine = await listLeaves(user.id);
   const used = usedByType(mine);
   const pending = mine.filter((request) => request.status === "pending");
 

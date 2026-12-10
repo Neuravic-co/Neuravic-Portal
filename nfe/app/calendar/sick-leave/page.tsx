@@ -17,7 +17,7 @@ export default async function SickLeavePage({ searchParams }: { searchParams: Pr
   const { t, num } = await getI18n();
   const { sent } = await searchParams;
 
-  const mine = listLeaves(user.id);
+  const mine = await listLeaves(user.id);
   const sick = mine.filter((request) => request.type === "sick");
   const taken = takenDays(mine);
   const cap = LEAVE_ALLOWANCE.sick;

@@ -52,7 +52,6 @@ The Admin section is in the header for admins only. Anyone else who opens these 
 | --- | --- | --- |
 | `/admin/people` | Every account with team, role, status and last sign-in (`?q=`, `?status=blocked`). Block or unblock, force a password reset (needs email), sign out everywhere | `users`, `sessions`, `email_tokens` |
 | `/admin/audit` | The audit log, newest first, filtered by `?action=` and searched with `?q=`, 50 per page (`?page=`) | `audit_log` |
-| `/admin/backups` | Database backups: make one now, download one (`/api/admin/backups/[name]`), schedule and what is not included | files in the backups folder |
 
 ## Error pages
 
@@ -73,7 +72,7 @@ sign-in page or a not-found answer would be sent with status 200 instead of 307 
 Holidays cover 2027 for the UAE (Dubai) and Egypt (Cairo); lunar holidays are marked **expected**. A leave request
 skips weekends, public holidays and days already taken. The rules live in
 [`nbe/rules/leave-rules.ts`](../nbe/rules/leave-rules.ts) and are shared by the forms (to preview a request) and the Server Actions
-(to check it again). Two sick days or more need a medical certificate (PDF, JPG or PNG, up to 5 MB).
+(to check it again). Two sick days or more need a medical certificate (PDF, JPG or PNG, up to 4 MB).
 
 ### Teams
 

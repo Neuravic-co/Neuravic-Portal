@@ -15,7 +15,7 @@ export default async function BenefitsPage({ searchParams }: { searchParams: Pro
   const { t, local, num } = await getI18n();
   const category = BENEFIT_CATEGORIES.includes(requested as BenefitCategory) ? (requested as BenefitCategory) : null;
 
-  const benefits = listBenefits();
+  const benefits = await listBenefits();
   const matching = category ? benefits.filter((benefit) => benefit.category === category) : benefits;
   const shown = category ? matching : matching.slice(0, ALL_LIMIT);
   const best = Math.max(0, ...benefits.map((benefit) => parseInt(benefit.deal_en, 10) || 0));

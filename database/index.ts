@@ -1,8 +1,8 @@
 import "server-only";
-import { chmodSync, mkdirSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { DatabaseSync } from "node:sqlite";
-import { migrate, SCHEMA } from "./schema.ts";
+import { AsyncLocalStorage } from "node:async_hooks";
+import pg from "pg";
+import { databaseSchema, databaseUrl } from "./config.ts";
+import { SCHEMA } from "./schema.ts";
 import { seedReferenceData } from "./seed.ts";
 
 export type UserRow = {
@@ -33,66 +33,120 @@ export type UserRow = {
   password_changed_at: string | null;
 };
 
-const globalForDb = globalThis as unknown as { portalDb?: DatabaseSync };
+// COUNT(*) and millisecond timestamps are 64-bit, which `pg` returns as text unless told otherwise. All of them fit a number.
+pg.types.setTypeParser(pg.types.builtins.INT8, Number);
 
-export function databaseFile() {
-  const configured = process.env.PORTAL_DB_PATH;
-  return configured ? resolve(/*turbopackIgnore: true*/ configured) : join(process.cwd(), "data", "portal.db");
-}
+const POOL_SIZE = 5;
+/** Any fixed number: servers starting at the same moment take turns creating the tables. */
+const SETUP_LOCK = 7_263_419;
 
-/** The folder holding the database; uploaded files are kept beside it. */
-export const dataDirectory = () => dirname(databaseFile());
+const globalForDb = globalThis as unknown as { portalPool?: pg.Pool; portalSetup?: Promise<void> };
+const openTransaction = new AsyncLocalStorage<pg.PoolClient>();
 
-/** One SQLite file, opened once per server process. Set PORTAL_DB_PATH to move it. */
-export function db() {
-  if (!globalForDb.portalDb) {
-    const file = databaseFile();
-    // The database holds password hashes, so keep it readable by the server's own user only.
-    mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
-    const database = new DatabaseSync(file);
-    database.exec(`
-      PRAGMA journal_mode = WAL;
-      PRAGMA synchronous = NORMAL;
-      PRAGMA foreign_keys = ON;
-      PRAGMA busy_timeout = 5000;
-      PRAGMA trusted_schema = OFF;
-      PRAGMA secure_delete = ON;
-    `);
-    database.exec(SCHEMA);
-    migrate(database);
-    seedReferenceData(database);
-    try {
-      chmodSync(file, 0o600);
-    } catch {
-      // Windows and some mounted volumes do not support POSIX modes; the folder is already git-ignored.
-    }
-    globalForDb.portalDb = database;
+function pool() {
+  if (!globalForDb.portalPool) {
+    globalForDb.portalPool = new pg.Pool({
+      connectionString: databaseUrl(),
+      options: `-c search_path=${databaseSchema()}`,
+      max: POOL_SIZE,
+      connectionTimeoutMillis: 10_000,
+      idleTimeoutMillis: 10_000,
+      // Lets scripts and tests exit once their queries are done.
+      allowExitOnIdle: true,
+    });
+    // An idle connection the server dropped is replaced on the next query; without a listener it would crash Node.
+    globalForDb.portalPool.on("error", (error) => console.error("database connection lost", error));
   }
-  return globalForDb.portalDb;
+  return globalForDb.portalPool;
 }
 
-/** Runs `work` as one atomic unit: everything is saved together, or nothing is if it throws. */
-export function transaction<T>(work: () => T): T {
-  const database = db();
-  database.exec("BEGIN IMMEDIATE");
+async function inTransaction<T>(work: (client: pg.PoolClient) => Promise<T>) {
+  const client = await pool().connect();
   try {
-    const result = work();
-    database.exec("COMMIT");
+    await client.query("BEGIN");
+    const result = await work(client);
+    await client.query("COMMIT");
     return result;
   } catch (error) {
-    database.exec("ROLLBACK");
+    await client.query("ROLLBACK").catch(() => undefined);
     throw error;
+  } finally {
+    client.release();
   }
 }
 
-/** node:sqlite rows have no prototype, which React cannot send to client components, so copy them. */
-export const plain = <T,>(rows: unknown[]) => rows.map((row) => ({ ...(row as object) }) as T);
+/** Creates the schema, its tables and the reference data. Safe to repeat: it only adds what is missing. */
+function setUp() {
+  return inTransaction(async (client) => {
+    await client.query("SELECT pg_advisory_xact_lock($1)", [SETUP_LOCK]);
+    await client.query(`CREATE SCHEMA IF NOT EXISTS ${databaseSchema()}`);
+    await client.query(SCHEMA);
+    await seedReferenceData(client);
+  });
+}
 
-/** A cheap query that proves the database can be opened and read. Used by the health check. */
-export function databaseReady() {
+/** Sets the database up once per server process; a failed attempt is tried again by the next query. */
+function ready() {
+  globalForDb.portalSetup ??= setUp().catch((error: unknown) => {
+    globalForDb.portalSetup = undefined;
+    throw error;
+  });
+  return globalForDb.portalSetup;
+}
+
+async function execute(sql: string, values: unknown[]) {
+  const client = openTransaction.getStore();
+  if (client) return client.query(sql, values);
+  await ready();
+  return pool().query(sql, values);
+}
+
+/** Every row a statement returns. Pass values as $1, $2 …; never build them into the SQL. */
+export async function query<T>(sql: string, values: unknown[] = []) {
+  return (await execute(sql, values)).rows as T[];
+}
+
+/** The first row, or undefined when there is none. */
+export async function one<T>(sql: string, values: unknown[] = []) {
+  return (await query<T>(sql, values))[0] as T | undefined;
+}
+
+/** Runs a statement and returns how many rows it changed. */
+export async function run(sql: string, values: unknown[] = []) {
+  return (await execute(sql, values)).rowCount ?? 0;
+}
+
+/**
+ * Runs `work` as one atomic unit: everything is saved together, or nothing is if it throws. Queries made inside it,
+ * including by other functions, join it. Await them one at a time, because they share a connection.
+ */
+export async function transaction<T>(work: () => Promise<T>): Promise<T> {
+  if (openTransaction.getStore()) return work();
+  await ready();
+  return inTransaction((client) => openTransaction.run(client, work));
+}
+
+/** Makes other transactions asking for the same name wait until this one ends. Only meaningful inside `transaction`. */
+export async function lock(name: string) {
+  await query("SELECT pg_advisory_xact_lock(hashtext($1))", [`${databaseSchema()}:${name}`]);
+}
+
+/** True when an error means a row with the same unique value already exists. */
+export const isDuplicate = (error: unknown) => (error as { code?: string } | null)?.code === "23505";
+
+/** A cheap query that proves the database can be reached. Used by the health check. */
+export async function databaseReady() {
   try {
-    return db().prepare("SELECT 1 AS ok").get() !== undefined;
-  } catch {
+    return (await one("SELECT 1 AS ok")) !== undefined;
+  } catch (error) {
+    console.error("database is not reachable", error);
     return false;
   }
+}
+
+/** Closes every connection. For scripts and tests; the server keeps its pool for as long as it runs. */
+export async function closeDatabase() {
+  await globalForDb.portalPool?.end();
+  globalForDb.portalPool = undefined;
+  globalForDb.portalSetup = undefined;
 }

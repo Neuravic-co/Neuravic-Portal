@@ -37,7 +37,7 @@ admins and managers; it is the check behind every row marked "Admin, Manager" be
   themselves or force their own password reset.
 - Forcing a password reset makes the current password unusable, signs the person out, and emails a single-use link. It
   is refused when email is not set up, because the person would have no way back in.
-- Blocking, unblocking, forced resets, ending sessions, making a backup and downloading one are all written to the audit log.
+- Blocking, unblocking, forced resets and ending sessions are all written to the audit log.
 
 ## Adding a permission
 

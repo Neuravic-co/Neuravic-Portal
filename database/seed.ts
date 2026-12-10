@@ -1,38 +1,43 @@
-import type { DatabaseSync } from "node:sqlite";
+import type { ClientBase } from "pg";
 import { SEED_BENEFITS, SEED_ENTITIES, SEED_TEAMS, SEED_TOOLS } from "./seed-data.ts";
 
-const isEmpty = (database: DatabaseSync, table: string) =>
-  (database.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get() as { count: number }).count === 0;
+async function isEmpty(client: ClientBase, table: "tools" | "benefits" | "entities" | "teams") {
+  return (await client.query(`SELECT 1 FROM ${table} LIMIT 1`)).rows.length === 0;
+}
 
 /**
  * Fills the catalogues (tools and benefits) and the company structure on a brand new database. Each part is only
  * written while its table is empty, so anything an admin has changed is never overwritten.
  */
-export function seedReferenceData(database: DatabaseSync) {
-  if (isEmpty(database, "tools")) {
-    const insert = database.prepare(
-      `INSERT INTO tools (name, kind, tool_group, category_en, category_ar, licence, url, added_on)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    );
+export async function seedReferenceData(client: ClientBase) {
+  if (await isEmpty(client, "tools")) {
     for (const tool of SEED_TOOLS) {
-      insert.run(tool.name, tool.kind, tool.group, tool.category.en, tool.category.ar, tool.licence, tool.url, tool.addedOn ?? null);
+      await client.query(
+        `INSERT INTO tools (name, kind, tool_group, category_en, category_ar, licence, url, added_on)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [tool.name, tool.kind, tool.group, tool.category.en, tool.category.ar, tool.licence, tool.url, tool.addedOn ?? null],
+      );
     }
   }
 
-  if (isEmpty(database, "benefits")) {
-    const insert = database.prepare(
-      `INSERT INTO benefits (category, partner, city, deal_en, deal_ar, text_en, text_ar, how_en, how_ar, added_on)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    );
+  if (await isEmpty(client, "benefits")) {
     for (const b of SEED_BENEFITS) {
-      insert.run(b.category, b.partner, b.city, b.deal.en, b.deal.ar, b.text.en, b.text.ar, b.howTo.en, b.howTo.ar, b.addedOn);
+      await client.query(
+        `INSERT INTO benefits (category, partner, city, deal_en, deal_ar, text_en, text_ar, how_en, how_ar, added_on)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+        [b.category, b.partner, b.city, b.deal.en, b.deal.ar, b.text.en, b.text.ar, b.howTo.en, b.howTo.ar, b.addedOn],
+      );
     }
   }
 
-  if (isEmpty(database, "entities") && isEmpty(database, "teams")) {
-    const addEntity = database.prepare("INSERT INTO entities (name, description) VALUES (?, ?)");
-    const ids = new Map(SEED_ENTITIES.map((entity) => [entity.name, Number(addEntity.run(entity.name, entity.description).lastInsertRowid)]));
-    const addTeam = database.prepare("INSERT INTO teams (entity_id, name, description) VALUES (?, ?, ?)");
-    for (const team of SEED_TEAMS) addTeam.run(ids.get(team.entity) ?? null, team.name, team.description);
+  if ((await isEmpty(client, "entities")) && (await isEmpty(client, "teams"))) {
+    const ids = new Map<string, number>();
+    for (const entity of SEED_ENTITIES) {
+      const { rows } = await client.query<{ id: number }>("INSERT INTO entities (name, description) VALUES ($1, $2) RETURNING id", [entity.name, entity.description]);
+      ids.set(entity.name, rows[0].id);
+    }
+    for (const team of SEED_TEAMS) {
+      await client.query("INSERT INTO teams (entity_id, name, description) VALUES ($1, $2, $3)", [ids.get(team.entity) ?? null, team.name, team.description]);
+    }
   }
 }

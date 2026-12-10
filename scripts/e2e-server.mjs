@@ -1,19 +1,24 @@
-// Starts the production server on a fresh, throwaway database for the browser tests.
+// Starts the production server on a fresh, throwaway database schema for the browser tests. Needs Postgres:
+// `npm run db:up`, or point DATABASE_URL somewhere else.
 import { spawn } from "node:child_process";
-import { mkdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import pg from "pg";
 
-const dir = join(tmpdir(), "neuravic-portal-e2e");
-rmSync(dir, { recursive: true, force: true });
-mkdirSync(dir, { recursive: true });
+const SCHEMA = "portal_e2e";
+const databaseUrl = process.env.DATABASE_URL || "postgres://portal:portal@127.0.0.1:5434/portal";
+
+const client = new pg.Client({ connectionString: databaseUrl });
+await client.connect();
+await client.query(`DROP SCHEMA IF EXISTS ${SCHEMA} CASCADE`);
+await client.end();
 
 const port = process.env.E2E_PORT ?? "5180";
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "nfe", "-p", port], {
   stdio: "inherit",
   env: {
     ...process.env,
-    PORTAL_DB_PATH: join(dir, "portal.db"),
+    DATABASE_URL: databaseUrl,
+    DATABASE_URL_UNPOOLED: "",
+    PORTAL_DB_SCHEMA: SCHEMA,
     PORTAL_TRUST_PROXY: "",
     PORTAL_ALLOWED_EMAIL_DOMAINS: "neuravic.test",
     // Links in emails point back at this server. SMTP_HOST (set by CI for the Mailpit test mail server) turns mail on;

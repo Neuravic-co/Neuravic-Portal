@@ -20,15 +20,15 @@
     "docker:up": "docker compose -f deployment/docker-compose.yml up -d --build",
     "docker:down": "docker compose -f deployment/docker-compose.yml down",
     "docker:mail": "docker compose -f deployment/docker-compose.yml up -d mailpit",
-    "db:backup": "node --conditions=react-server --disable-warning=ExperimentalWarning scripts/db-backup.ts",
-    "db:restore": "node --conditions=react-server --disable-warning=ExperimentalWarning scripts/db-restore.ts",
     "smoke": "node scripts/smoke.mjs",
     "skills:sync": "node scripts/sync-skills.mjs",
-    "skills:check": "node scripts/sync-skills.mjs --check"
+    "skills:check": "node scripts/sync-skills.mjs --check",
+    "db:up": "docker compose -f deployment/docker-compose.yml up -d --wait postgres"
   },
   "dependencies": {
     "next": "^16.4.2",
     "nodemailer": "^10.6.1",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
@@ -38,6 +38,7 @@
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.5",
     "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.13.0",

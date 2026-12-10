@@ -14,9 +14,9 @@ export const metadata: Metadata = { title: "Equipment" };
 export default async function EquipmentPage() {
   const user = await requireUser();
   const { t, locale, num } = await getI18n();
-  const devices = listDevices(user.id);
-  const phone = getPhoneLine(user.id);
-  const accounts = listToolAccess(user.id).map((grant) => {
+  const devices = await listDevices(user.id);
+  const phone = await getPhoneLine(user.id);
+  const accounts = (await listToolAccess(user.id)).map((grant) => {
     const left = daysUntil(grant.expires_on);
     const [label, tone] = left <= 0 ? [t.sevExpired, "bad"] : left <= 14 ? [t.sevSoon, "warn"] : [t.ctActive, "ok"];
     return { ...grant, label, tone };

@@ -12,7 +12,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   const { token } = await searchParams;
   const { t } = await getI18n();
   const value = typeof token === "string" ? token : "";
-  const valid = findToken(value, "reset") !== null;
+  const valid = (await findToken(value, "reset")) !== null;
 
   return valid ? (
     <>

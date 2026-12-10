@@ -10,7 +10,7 @@ Three layers, all in `test/`. Pick the lowest layer that can show the behaviour.
 | Layer | Folder | Use it for | Runs with |
 | --- | --- | --- | --- |
 | Unit | `test/unit/` | Pure logic with no database: `nbe/rules`, `nbe/utils`, `nbe/auth` helpers | `npm run test:unit` |
-| Integration | `test/integration/` | Services against a real, temporary SQLite database; rules working with stored data | `npm run test:integration` |
+| Integration | `test/integration/` | Services against a real PostgreSQL (`npm run db:up`), in a temporary schema; rules working with stored data | `npm run test:integration` |
 | End to end | `test/e2e/` | What a person does in a browser: sign-in, forms, navigation, language and theme | `npm run build && npm run test:e2e` |
 
 `npm test` runs unit and integration together.
@@ -34,12 +34,12 @@ Import the module directly. No database, no network, no clock. Example: `test/un
 import { addUser, withTemporaryDatabase } from "./support.ts";
 
 withTemporaryDatabase("leaves");               // before any import from database/
-const { db } = await import("../../database/index.ts");
 const { listLeaves } = await import("../../nbe/services/leaves.ts");
-const ada = addUser(db(), "Ada", "admin");
+const ada = await addUser("Ada", "admin");
 ```
 
-Set the database path first, then `await import(...)`, so the module opens the temporary file. Server Actions call
+Call `withTemporaryDatabase` first, then `await import(...)`, so the module connects to the temporary schema, which is
+dropped when the file's tests finish. Server Actions call
 `redirect` and read cookies, so test the services and rules they use, and cover the action itself in an e2e test.
 
 ## End-to-end tests

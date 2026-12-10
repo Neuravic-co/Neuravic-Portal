@@ -33,7 +33,7 @@ Email is **on** when `SMTP_HOST` is set (and `PORTAL_BASE_URL` is known; in deve
 sequenceDiagram
   actor U as Person
   participant S as signUp action
-  participant D as SQLite
+  participant D as PostgreSQL
   participant M as SMTP
   U->>S: name, email, job, department, office, password
   S->>S: validate fields, policy, password rules

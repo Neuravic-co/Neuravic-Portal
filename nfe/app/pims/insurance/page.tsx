@@ -20,9 +20,9 @@ export default async function InsurancePage() {
   const { t, locale, num } = await getI18n();
   const date = (iso: string) => shortDate(iso, locale);
   const marital = asMarital(user.marital_status);
-  const { members } = familyOf(user, marital);
-  const { medical, life } = getPolicies(user.id);
-  const beneficiaries = listBeneficiaries(user.id);
+  const { members } = await familyOf(user, marital);
+  const { medical, life } = await getPolicies(user.id);
+  const beneficiaries = await listBeneficiaries(user.id);
   const shareSum = beneficiaries.reduce((sum, item) => sum + item.share, 0);
   const relation = { self: t.relSelf, spouse: t.spouseL, child: t.childL };
 

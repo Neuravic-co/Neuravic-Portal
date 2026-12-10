@@ -4,8 +4,8 @@ For reporting a vulnerability see the root [.github/SECURITY.md](../.github/SECU
 
 ## What is protected
 
-Staff names, work emails, job details and password hashes in one SQLite file, plus the ability to change roles and
-teams. The portal is internal; it is not meant to be indexed (`robots: noindex`) or embedded.
+Staff names, work emails, job details, uploaded certificates and password hashes in the database, plus the ability to
+change roles and teams. The portal is internal; it is not meant to be indexed (`robots: noindex`) or embedded.
 
 ## Threats and controls
 
@@ -29,7 +29,7 @@ teams. The portal is internal; it is not meant to be indexed (`robots: noindex`)
 | Rate-limit table growth | Swept every 500 inserts or 15 minutes and capped at 50,000 rows |
 | Caching of personal data | `Cache-Control: private, no-store` on pages; only `/assets` is cacheable |
 | Supply chain | Actions and base images pinned by digest; Dependabot; `npm audit`; CodeQL; TruffleHog on history; Trivy on the repo; build provenance attestation on published images |
-| Secrets in git | `.env*`, `data/`, `*.db`, keys and logs are git-ignored and docker-ignored |
+| Secrets in git | `.env*`, keys, database dumps and logs are git-ignored and docker-ignored |
 
 ## HTTP headers
 
@@ -70,16 +70,17 @@ Static files and prefetches skip the proxy. `scripts/smoke.mjs` asserts the nonc
 
 ## Container hardening
 
-Multi-stage build, non-root user, only `/data` writable (a volume), `read_only: true` root filesystem with tmpfs for
+Multi-stage build, non-root user, `read_only: true` root filesystem with tmpfs for
 `/tmp` and the Next cache, `cap_drop: [ALL]`, `no-new-privileges`, port bound to `127.0.0.1`, health check on
 `/api/health`.
 
 ## Known limits
 
-- **Single instance.** SQLite and database-backed limits assume one host. Do not run several replicas on separate disks.
+- **Shared database server.** The portal's schema keeps its tables apart from the website's, but if both apps connect
+  with the same database user, either one could read the other's data. Give each its own user to prevent that.
 - **No multi-factor authentication or SSO yet.** See [roadmap.md](roadmap.md).
 - **No account deletion.** Admins can block an account (which ends its sessions) but not delete it.
-- **Backups share the database's disk.** Download or copy them off the host; uploaded files are not in the database copy. See [deployment.md](deployment.md#backups).
+- **Backups depend on the database host.** The portal makes none of its own. See [deployment.md](deployment.md#backups).
 - **Fingerprint callers are coarse.** Without a trusted proxy, many people on the same browser and language share the tight limit; per-account and global limits still apply.
 
 ## Operating guidance
@@ -87,6 +88,6 @@ Multi-stage build, non-root user, only `/data` writable (a volume), `read_only: 
 1. Put HTTPS in front (the cookie is Secure-only in production) and set `PORTAL_TRUST_PROXY=true` only if the proxy overwrites `X-Forwarded-For`.
 2. Set `PORTAL_ALLOWED_EMAIL_DOMAINS`, `PORTAL_BASE_URL` and SMTP (with `SMTP_REQUIRE_TLS=true`) before opening sign-up.
 3. Sign up the intended admin first.
-4. Keep copies of the backups off the host, and treat them as secrets (Admin › Backups).
+4. Check how far back your database host can restore, and treat any export as a secret.
 5. Review the audit log (Admin › Audit log) for repeated `signin.failed` or `signin.blocked`.
 6. Merge Dependabot updates and keep CI green.

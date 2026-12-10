@@ -47,7 +47,7 @@ export default async function OverviewPage() {
       action: t.fixPw,
       password: true,
     },
-    ...listToolAccess(user.id).map((grant) => {
+    ...(await listToolAccess(user.id)).map((grant) => {
       const left = daysUntil(grant.expires_on);
       return {
         name: grant.tool,
@@ -65,15 +65,15 @@ export default async function OverviewPage() {
   const needCount = access.filter((item) => item.severity !== "ok").length + alerts.length;
   const sevLabel: Record<Severity, string> = { bad: t.sevExpired, warn: t.sevSoon, ok: t.sevOk };
 
-  const devices = listDevices(user.id).slice(0, 3);
+  const devices = (await listDevices(user.id)).slice(0, 3);
   const holidays = upcomingHolidays(today);
   const [next, then] = holidays;
   const regionOf = (region: keyof typeof t.regionName) => t.regionName[region];
 
-  const recent = listTools()
+  const recent = (await listTools())
     .filter((tool) => tool.added_on)
     .sort((a, b) => (b.added_on ?? "").localeCompare(a.added_on ?? ""));
-  const benefits = listBenefits()
+  const benefits = (await listBenefits())
     .sort((a, b) => b.added_on.localeCompare(a.added_on))
     .slice(0, 4);
 

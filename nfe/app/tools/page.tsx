@@ -31,7 +31,7 @@ export default async function ToolsPage({ searchParams }: { searchParams: Promis
   const step = filter === "all" ? 12 : 24;
   const limit = (value: string | undefined) => Math.max(step, Number(value) || step);
 
-  const tools = listTools();
+  const tools = await listTools();
   const count = (kind?: ToolKind, inGroup?: ToolGroup) => tools.filter((tool) => (!kind || tool.kind === kind) && (!inGroup || tool.group === inGroup)).length;
   const recent = tools.filter((tool) => tool.added_on).length;
   const kindFilter = filter === "open" || filter === "paid" ? filter : undefined;

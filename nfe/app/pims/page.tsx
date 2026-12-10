@@ -19,12 +19,12 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const user = await requireUser();
   const { t, locale, num } = await getI18n();
   const { first, second } = splitName(user.full_name);
-  const { team, entity } = placementOf(user.id);
+  const { team, entity } = await placementOf(user.id);
   const office = t.offices[user.office as keyof typeof t.offices] ?? user.office;
   const status = asMarital(user.marital_status);
   const marital = { single: t.msSingle, engaged: t.msEngaged, married: t.msMarried }[status];
   const role = user.role === "admin" ? t.adminWord : user.role === "manager" ? t.roleManager : t.roleUser;
-  const { members } = familyOf(user, status);
+  const { members } = await familyOf(user, status);
 
   const due = passwordDueOn(user);
   const left = daysUntil(due);

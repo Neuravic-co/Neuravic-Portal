@@ -1,5 +1,5 @@
 import "server-only";
-import { db, plain } from "../../database/index.ts";
+import { one, query, run } from "../../database/index.ts";
 
 export type ToolKind = "open" | "paid";
 export type ToolGroup = "ai" | "other";
@@ -17,25 +17,20 @@ export type Tool = {
 };
 
 export function listTools() {
-  return plain<Tool>(
-    db()
-      .prepare(
-        `SELECT id, name, kind, tool_group AS "group", category_en, category_ar, licence, url, added_on, added_by
-         FROM tools ORDER BY id`,
-      )
-      .all(),
+  return query<Tool>(
+    `SELECT id, name, kind, tool_group AS "group", category_en, category_ar, licence, url, added_on, added_by
+     FROM tools ORDER BY id`,
   );
 }
 
-export function toolExists(name: string) {
-  return Boolean(db().prepare("SELECT 1 FROM tools WHERE name = ? COLLATE NOCASE").get(name));
+export async function toolExists(name: string) {
+  return Boolean(await one("SELECT 1 FROM tools WHERE lower(name) = lower($1)", [name]));
 }
 
-export function addTool(tool: Omit<Tool, "id" | "added_on" | "added_by">, userId: number, addedOn: string) {
-  db()
-    .prepare(
-      `INSERT INTO tools (name, kind, tool_group, category_en, category_ar, licence, url, added_on, added_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(tool.name, tool.kind, tool.group, tool.category_en, tool.category_ar, tool.licence, tool.url, addedOn, userId);
+export async function addTool(tool: Omit<Tool, "id" | "added_on" | "added_by">, userId: number, addedOn: string) {
+  await run(
+    `INSERT INTO tools (name, kind, tool_group, category_en, category_ar, licence, url, added_on, added_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [tool.name, tool.kind, tool.group, tool.category_en, tool.category_ar, tool.licence, tool.url, addedOn, userId],
+  );
 }
