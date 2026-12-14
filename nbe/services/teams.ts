@@ -67,10 +67,6 @@ export function createTeam(team: { name: string; description: string; entityId: 
   });
 }
 
-export async function addToTeam(personId: number, teamId: number | null) {
-  await movePerson(personId, teamId);
-}
-
 export async function emailTaken(email: string) {
   return Boolean(await one("SELECT 1 FROM users WHERE lower(email) = lower($1)", [email]));
 }

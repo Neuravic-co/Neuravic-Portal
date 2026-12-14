@@ -4,7 +4,7 @@ import { addUser, withTemporaryDatabase } from "./support.ts";
 
 withTemporaryDatabase("leaves");
 const { createLeave, decideLeave, deleteLeave, findLeave, listLeaves, listPendingFor } = await import("../../nbe/services/leaves.ts");
-const { addToTeam, createTeam } = await import("../../nbe/services/teams.ts");
+const { createTeam, movePerson } = await import("../../nbe/services/teams.ts");
 const { planLeave, takenDays, usedByType } = await import("../../nbe/rules/leave-rules.ts");
 
 const admin = await addUser("Ada", "admin");
@@ -14,7 +14,7 @@ const worker = await addUser("Wes");
 const stranger = await addUser("Sam");
 
 const team = await createTeam({ name: "Leave Team", description: "", entityId: null, parentId: null, leadId: lead }, admin);
-await addToTeam(worker, team);
+await movePerson(worker, team);
 
 const ask = async (userId: number, start: string, count = 1, status: "pending" | "approved" = "pending") => {
   const plan = planLeave({ type: "annual", part: "full", start, count }, new Set(), 0);

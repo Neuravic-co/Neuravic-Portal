@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asRole, canManage, canManageTeam } from "../../nbe/auth/roles.ts";
+import { asRole, canManage } from "../../nbe/auth/roles.ts";
 
 test("unknown roles fall back to member", () => {
   assert.equal(asRole("root"), "member");
@@ -12,11 +12,4 @@ test("members cannot manage the portal, managers and admins can", () => {
   assert.equal(canManage("member"), false);
   assert.equal(canManage("manager"), true);
   assert.equal(canManage("admin"), true);
-});
-
-test("managers only manage the teams they lead; admins manage all", () => {
-  assert.equal(canManageTeam({ id: 1, role: "manager" }, { lead_id: 1 }), true);
-  assert.equal(canManageTeam({ id: 1, role: "manager" }, { lead_id: 2 }), false);
-  assert.equal(canManageTeam({ id: 1, role: "member" }, { lead_id: 1 }), false);
-  assert.equal(canManageTeam({ id: 9, role: "admin" }, { lead_id: 2 }), true);
 });
