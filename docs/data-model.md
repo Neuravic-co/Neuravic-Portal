@@ -119,7 +119,7 @@ Read the log in Admin › Audit log, or with any Postgres tool: `SELECT * FROM p
 ## Connection
 
 The portal sets `search_path` to its schema when it connects, so queries name tables without a prefix. Connection
-poolers in transaction mode (such as Neon's `-pooler` address) do not allow that, so give it a direct connection:
+poolers in transaction mode do not allow that, so give it a direct connection:
 `DATABASE_URL_UNPOOLED` wins over `DATABASE_URL` when both are set. Each server process keeps at most 5 connections.
 
 ## Schema changes

@@ -8,7 +8,6 @@ export const EXTERNAL_PORTALS: ExternalPortal[] = [
   { name: "Google Cloud Console", category: { en: "Cloud hosting", ar: "استضافة سحابية" }, access: "sso", url: "https://console.cloud.google.com" },
   { name: "Vercel", category: { en: "Web deployments", ar: "نشر المواقع" }, access: "sso", url: "https://vercel.com" },
   { name: "Cloudflare", category: { en: "DNS & security", ar: "DNS والأمان" }, access: "admin", url: "https://dash.cloudflare.com" },
-  { name: "Neon", category: { en: "Postgres database", ar: "قاعدة بيانات Postgres" }, access: "admin", url: "https://console.neon.tech" },
   { name: "DigitalOcean", category: { en: "Cloud servers", ar: "خوادم سحابية" }, access: "admin", url: "https://cloud.digitalocean.com" },
   { name: "Okta", category: { en: "Identity & sign-in", ar: "الهوية وتسجيل الدخول" }, access: "sso", url: "https://www.okta.com" },
   { name: "1Password", category: { en: "Password manager", ar: "مدير كلمات المرور" }, access: "sso", url: "https://1password.com" },

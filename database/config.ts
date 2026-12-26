@@ -4,7 +4,7 @@ const SCHEMA_NAME = /^[a-z_][a-z0-9_]{0,62}$/;
 
 /**
  * Where the database is. The direct (unpooled) address wins: the portal picks its schema when it connects, which a
- * connection pooler such as Neon's does not allow.
+ * connection pooler in transaction mode does not allow.
  */
 export function databaseUrl() {
   const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;

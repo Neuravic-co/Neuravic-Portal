@@ -90,7 +90,6 @@ export const SEED_TOOLS: SeedTool[] = [
   { name: "Adobe Creative Cloud", kind: "paid", group: "other", category: { en: "Creative suite", ar: "حزمة الإبداع" }, licence: "Named seats", url: "https://www.adobe.com/creativecloud.html" },
   { name: "Postman", kind: "paid", group: "other", category: { en: "API testing", ar: "اختبار الواجهات البرمجية" }, licence: "Free tier + paid plans", url: "https://www.postman.com", addedOn: "2026-11-20" },
   { name: "Vercel", kind: "paid", group: "other", category: { en: "Hosting & deployment", ar: "الاستضافة والنشر" }, licence: "Free tier + paid plans", url: "https://vercel.com", addedOn: "2026-12-02" },
-  { name: "Neon", kind: "paid", group: "other", category: { en: "Serverless Postgres", ar: "PostgreSQL بلا خادم" }, licence: "Free tier + paid plans", url: "https://neon.tech", addedOn: "2026-12-04" },
 ];
 
 export type BenefitCategory = "food" | "home" | "tech" | "fitness" | "shopping" | "travel";

@@ -8,8 +8,8 @@ container.
 [`vercel.json`](../vercel.json) builds the app in `nfe/` from the repository root.
 
 1. Create a Vercel project from the repository.
-2. Connect the database to it (Storage › the Neon database › Connect project). That sets `DATABASE_URL` and
-   `DATABASE_URL_UNPOOLED`. The portal creates its own `portal` schema on the first request.
+2. Set `DATABASE_URL` (and `DATABASE_URL_UNPOOLED` if the first goes through a pooler) to a PostgreSQL server the
+   site can reach. The portal creates its own `portal` schema on the first request.
 3. Set `PORTAL_ALLOWED_EMAIL_DOMAINS`, `PORTAL_BASE_URL`, `PORTAL_TRUST_PROXY=true` (Vercel sets `X-Forwarded-For`
    itself) and the `SMTP_*` variables below.
 4. Deploy, check `/api/health`, then sign up the intended admin first.
@@ -73,8 +73,7 @@ the Docker `HEALTHCHECK`, CI and `scripts/smoke.mjs`.
 
 ## Backups
 
-The portal makes no backups of its own: use the database host's. Neon keeps a history you can restore from (Neon console
-› Branches › Restore); how far back depends on the plan. For a copy you hold yourself:
+The portal makes no backups of its own: use the database host's. To take a copy:
 
 ```bash
 pg_dump "$DATABASE_URL_UNPOOLED" --schema=portal --format=custom --file=portal.dump
