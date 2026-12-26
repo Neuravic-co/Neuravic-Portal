@@ -1,0 +1,9 @@
+/* ---------- Not found and errors ---------- */
+.problem { flex: 1; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.problem__card { width: min(100%, 460px); display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 32px; text-align: center; }
+.problem__mark { width: 44px; height: 44px; fill: var(--blue); }
+.problem__code { margin: 0; font-family: var(--font-display); font-size: 56px; line-height: 1; font-weight: 600; color: var(--blue); }
+.problem__title { margin: 0; font-size: 22px; font-weight: 600; }
+.problem__text { margin: 0; color: var(--muted); }
+.problem__ref { margin: 0; font-size: 12px; color: var(--muted); }
+.problem__actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }

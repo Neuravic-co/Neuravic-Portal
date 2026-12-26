@@ -1,0 +1,74 @@
+# The whole portal in one file. From the repository root: npm run docker:up
+#
+#   portal    the Next.js app            http://localhost:5174
+#   postgres  the database               127.0.0.1:5434 (npm run db:up starts only this)
+#   mailpit   a test mail server         http://localhost:8025 (read the confirmation and reset emails here)
+#
+# Settings come from .env. For production, point DATABASE_URL and SMTP_* at real services, remove the lines under
+# "environment" and the postgres and mailpit services, and put an HTTPS reverse proxy in front of the portal.
+# A fixed project name keeps the same containers and data volume wherever compose is run from.
+name: neuravic-portal
+
+services:
+  portal:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    image: neuravic-portal
+    ports:
+      - "127.0.0.1:5174:5174"
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      # Inside Docker the database and mail server are the services below, not 127.0.0.1.
+      DATABASE_URL: postgres://portal:portal@postgres:5432/portal
+      DATABASE_URL_UNPOOLED: ""
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/nfe/.next/cache
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+  # For development and testing only: the password is public and the port is reachable from this computer alone.
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: portal
+      POSTGRES_PASSWORD: portal
+      POSTGRES_DB: portal
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - portal-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "portal", "-d", "portal"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP, also used by npm run dev
+      - "127.0.0.1:8025:8025" # web inbox
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  portal-postgres:

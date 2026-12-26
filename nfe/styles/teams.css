@@ -1,0 +1,154 @@
+/* Teams: the team list, the org chart and the people directory. */
+
+.teams-stats { margin-top: 8px; }
+.teams-stats .stat { padding: 16px; }
+.teams-search { flex: 1 1 320px; max-width: 440px; }
+.fld--pill { min-height: 48px; border-radius: 999px; padding: 0 20px; border-color: var(--line); }
+.teams-tabs { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.teams-tabs__aside { display: flex; align-items: center; gap: 12px; }
+
+/* ---------- List ---------- */
+.team-card { gap: 14px; }
+.team-card__head { display: flex; align-items: center; gap: 12px; }
+.team-card__mark { border-radius: 14px; font-family: var(--font-grotesk); font-size: 15px; }
+.team-card__mark--mine { background: var(--blue); color: #ffffff; }
+.team-card__name { display: block; font-family: var(--font-grotesk); font-size: 18px; }
+.team-card__count { display: flex; justify-content: space-between; font-size: 12px; }
+.team-card__foot { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; }
+.avatar-stack { display: flex; align-items: center; }
+.avatar-stack__item {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--blue);
+  border: 2px solid var(--bg);
+  margin-inline-end: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+}
+.avatar-stack__more { margin-inline-start: 14px; }
+
+.entity-card { gap: 14px; padding: 20px 22px; background: linear-gradient(135deg, #070a12, #0e1a52); border-color: #26346e; color: #ffffff; }
+.entity-card__mark {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #6f8bff;
+  color: #070a12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-family: var(--font-grotesk);
+}
+.entity-card__name { display: block; font-family: var(--font-grotesk); font-size: 18px; }
+.entity-card__sub { font-size: 13px; color: #c5d2ff; }
+.entity-card__pill { background: #26346e; color: #ffffff; }
+
+.manage-grid { align-items: stretch; }
+.manage-card { gap: 12px; }
+.manage-card__head { display: flex; align-items: center; gap: 10px; font-size: 16px; }
+.manage-card__submit { margin-top: auto; }
+
+/* ---------- Chart ---------- */
+.org-chart {
+  flex: 999 1 600px;
+  min-width: 0;
+  background-color: var(--surface);
+  background-image: radial-gradient(var(--field) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border-radius: 24px;
+  padding: 24px;
+  overflow: auto;
+}
+.org-chart__canvas { position: relative; margin: 0 auto; touch-action: none; user-select: none; }
+.org-chart__column { position: absolute; top: 0; width: 200px; text-align: center; }
+.org-line > span { position: absolute; border-radius: 2px; background: var(--line-color); }
+.org-line--on { --line-color: #6f8bff; }
+.org-line--hot { --line-color: #365bff; }
+.org-line--dim { --line-color: var(--field); }
+.org-line > .org-line__head { width: 0; height: 0; border-radius: 0; background: none; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 9px solid var(--line-color); }
+.org-node {
+  position: absolute;
+  width: 200px;
+  height: 70px;
+  padding: 0 12px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgba(11, 27, 63, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: start;
+  cursor: grab;
+  --sub: var(--muted);
+  --badge: #365bff;
+  --badge-fg: #ffffff;
+}
+.org-node[aria-pressed="true"] { box-shadow: 0 0 0 3px #6f8bff, 0 10px 24px rgba(11, 27, 63, 0.18); }
+.org-node--root { background: linear-gradient(135deg, #070a12, #0e1a52); border-color: #26346e; color: #ffffff; --sub: #c5d2ff; --badge: #ffffff; --badge-fg: #365bff; }
+.org-node--entity { background: #0b122a; border-color: #26346e; color: #ffffff; --sub: #c5d2ff; --badge: #6f8bff; --badge-fg: #070a12; }
+.org-node__badge {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--badge);
+  color: var(--badge-fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 12px;
+  font-family: var(--font-grotesk);
+}
+.org-node__text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.org-node__text > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.org-node__text strong { font-size: 14px; }
+.org-node__text span { font-size: 12px; color: var(--sub); }
+.org-node__text .org-node__extra { font-weight: 600; }
+
+.org-detail { flex: 1 1 280px; gap: 14px; align-self: stretch; }
+.org-detail__name { font-size: 22px; font-family: var(--font-grotesk); }
+.org-detail__desc { margin: 0; line-height: 1.5; }
+.org-detail__list { border-top: 1px solid var(--line); padding-top: 12px; }
+.org-detail__item { display: flex; align-items: center; gap: 10px; }
+.org-detail__item-name { display: block; font-size: 14px; }
+.glance-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); text-align: start; width: 100%; }
+.glance-row__mark {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+.glance-row__name { display: block; font-size: 14px; }
+
+/* ---------- People ---------- */
+.people-bars { flex: 1 1 280px; }
+.people-bars__row { gap: 5px; }
+.people-bars__label { display: flex; justify-content: space-between; font-size: 13px; }
+.people-table { padding: 8px 20px; }
+.g5 { grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr; }
+.people-table__person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.people-table__person strong { display: block; }
+
+@media (max-width: 760px) {
+  .teams-stats,
+  .team-cards,
+  .manage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

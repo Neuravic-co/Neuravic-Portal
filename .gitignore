@@ -14,7 +14,7 @@
 /coverage
 
 # next.js
-/.next/
+.next/
 /out/
 
 # misc
@@ -37,7 +37,6 @@ next-env.d.ts
 # Checkout-local execution profile and tool state; never publish them.
 /.sites-runtime/
 /.agents/
-/.codex/
 /outputs/
 /work/
 *.tsbuildinfo
@@ -45,8 +44,8 @@ next-env.d.ts
 # Local database
 /data/
 
-# Written by `next dev`; not part of the project
-/AGENTS.md
+# Written by `next dev`; not part of the project (CLAUDE.md is)
+AGENTS.md
 
 # Secrets and keys: never commit these
 *.key
@@ -80,3 +79,15 @@ desktop.ini
 /test-results/
 /playwright-report/
 /blob-report/
+
+# Caches and tool state
+.eslintcache
+.turbo/
+# Claude Code and Codex: share the project skills, keep personal settings local
+.claude/*
+!.claude/skills/
+.codex/*
+!.codex/skills/
+*.tmp
+*.swp
+.cache/

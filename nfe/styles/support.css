@@ -1,0 +1,59 @@
+/* IT & support. */
+
+.systems-ok { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #15803d; margin-top: 4px; }
+.systems-ok__dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2); }
+.band__figures .stat { flex: none; }
+
+.priority-row { display: flex; gap: 12px; align-items: flex-start; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.priority-row .pill { flex: none; min-width: 64px; text-align: center; }
+.flow__n {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-grotesk);
+  font-weight: 600;
+}
+.mini-step { display: flex; gap: 10px; font-size: 13px; line-height: 1.5; }
+.mini-step > span:first-child {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Lost or stolen phone: a red card in both themes. */
+.lost { border-color: #fda29b; background: #fff6f5; color: #55160c; }
+.lost__eyebrow { color: #b42318; }
+.lost__title { font-family: var(--font-display); font-size: 22px; line-height: 1.25; color: #7a271a; }
+.lost__step { display: flex; gap: 10px; font-size: 14px; line-height: 1.45; }
+.lost__step > span:first-child {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fee4e2;
+  color: #b42318;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 1000px) {
+  .help-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fix-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .help-grid, .fix-grid, .flow { grid-template-columns: minmax(0, 1fr); }
+}

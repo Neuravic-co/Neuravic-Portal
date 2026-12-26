@@ -50,7 +50,7 @@ await check("the nonce changes on every request", async () => {
 });
 
 await check("every portal page redirects anonymous visitors to the login page", async () => {
-  for (const path of ["/", "/pims", "/team", "/team/1", "/tools", "/calendar", "/support"]) {
+  for (const path of ["/overview", "/pims", "/teams", "/teams/people", "/calendar", "/benefits", "/tools", "/support"]) {
     const res = await get(path);
     assert.equal(res.status, 307, path);
     assert.match(res.headers.get("location") ?? "", /\/login$/, path);
