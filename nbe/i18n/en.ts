@@ -555,6 +555,7 @@ export const en = {
   errUrl: "Enter a full website address, starting with https://",
   okTool: (n: Arg) =>n+" was added to Tools.",
   adminsAddTools: "Only admins can add tools.",
+  adminsEditRecords: "Only admins can edit these records. You can view them.",
   ptProfile: "Profile",
   ptContract: "Contract details",
   ctTitle: "Employment contract",

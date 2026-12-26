@@ -4,6 +4,7 @@ import { ChildForm } from "@nfe/components/pims/child-form";
 import { DocumentUpload } from "@nfe/components/pims/document-upload";
 import { CardTitle, Row } from "@nfe/components/pims/fact";
 import { MaritalSelect } from "@nfe/components/pims/marital-select";
+import { isAdmin } from "@nbe/auth/roles";
 import { requireUser } from "@nbe/auth/session";
 import { initials, shortDate } from "@nbe/utils/format";
 import { getI18n } from "@nbe/i18n/server";
@@ -15,6 +16,7 @@ export const metadata: Metadata = { title: "Civil status" };
 
 export default async function CivilStatusPage() {
   const user = await requireUser();
+  const canEdit = isAdmin(user.role);
   const { t, locale, num } = await getI18n();
   const date = (iso: string) => shortDate(iso, locale);
   const marital = asMarital(user.marital_status);
@@ -29,7 +31,14 @@ export default async function CivilStatusPage() {
   return (
     <div className="col gap-20">
       <div className="row-wrap row-wrap--stretch gap-12">
-        <MaritalSelect value={marital} />
+        {canEdit ? (
+          <MaritalSelect value={marital} />
+        ) : (
+          <div className="marital">
+            <span className="marital__label">{t.maritalL}</span>
+            <strong>{{ single: t.msSingle, engaged: t.msEngaged, married: t.msMarried }[marital]}</strong>
+          </div>
+        )}
         <div className="figure">
           <div className="muted fs-12">{t.childrenT}</div>
           <strong>{num(children.length)}</strong>
@@ -84,12 +93,14 @@ export default async function CivilStatusPage() {
                     {t.dobL}: {date(child.dob)}
                   </span>
                 </span>
-                <button type="submit" className="btn-2 btn--row">
-                  {t.removeL}
-                </button>
+                {canEdit ? (
+                  <button type="submit" className="btn-2 btn--row">
+                    {t.removeL}
+                  </button>
+                ) : null}
               </form>
             ))}
-            <ChildForm />
+            {canEdit ? <ChildForm /> : <p className="notice notice--warn notice--sm">{t.adminsEditRecords}</p>}
           </section>
         </div>
 
@@ -112,8 +123,24 @@ export default async function CivilStatusPage() {
           </section>
           <section className="tcard tcard--roomy gap-10">
             <CardTitle>{t.familyDocsT}</CardTitle>
-            <DocumentUpload kind="marriage" label={t.docMarriage} uploaded={lastUpload("marriage")} />
-            <DocumentUpload kind="birth" label={t.docBirth} uploaded={lastUpload("birth")} />
+            {canEdit ? (
+              <>
+                <DocumentUpload kind="marriage" label={t.docMarriage} uploaded={lastUpload("marriage")} />
+                <DocumentUpload kind="birth" label={t.docBirth} uploaded={lastUpload("birth")} />
+              </>
+            ) : (
+              [
+                [t.docMarriage, lastUpload("marriage")],
+                [t.docBirth, lastUpload("birth")],
+              ].map(([label, uploaded]) => (
+                <div key={label} className="line-item">
+                  <span className="line-item__text">
+                    <strong>{label}</strong>
+                    <span className="muted fs-12">{uploaded ?? t.emptyForNow}</span>
+                  </span>
+                </div>
+              ))
+            )}
           </section>
         </aside>
       </div>

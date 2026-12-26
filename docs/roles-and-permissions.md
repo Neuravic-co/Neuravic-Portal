@@ -21,6 +21,8 @@ admins and managers; it is the check behind every row marked "Admin, Manager" be
 | Overview, own PIMS records, benefits, support, calendar | Yes | Yes | Yes |
 | Request leave and report sick days | Approved at once | Approved at once | Waits for approval |
 | Approve or reject other people's leave | Everyone's | Their teams' members | No |
+| View contract, equipment, civil status and insurance | Yes | Yes | Yes |
+| Edit civil status (marital status, children, certificates) and insurance beneficiaries | Yes | No | No |
 | Add a tool | Yes | Yes | No |
 | See every team, the full org chart and the whole directory | Yes | Yes | Own team only |
 | Add a person, create a team, move a person | Yes | Yes | No |

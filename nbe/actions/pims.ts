@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isAdmin } from "../auth/roles.ts";
 import { requireUser } from "../auth/session.ts";
 import { idFrom, text, type FormState } from "../utils/form.ts";
 import { getI18n } from "../i18n/server.ts";
@@ -13,14 +14,21 @@ import { addDocument, storeUpload, uploadProblemText, type DocumentKind } from "
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const refresh = () => revalidatePath("/pims", "layout");
 
-export async function setMaritalStatus(form: FormData) {
+/** Civil status and insurance are view-only for everyone but admins; the server decides, not the page. */
+async function requireAdmin() {
   const user = await requireUser();
+  if (!isAdmin(user.role)) throw new Error("Forbidden");
+  return user;
+}
+
+export async function setMaritalStatus(form: FormData) {
+  const user = await requireAdmin();
   await saveMaritalStatus(user.id, asMarital(text(form, "status", 10)));
   refresh();
 }
 
 export async function addChildRecord(_previous: FormState, form: FormData): Promise<FormState> {
-  const user = await requireUser();
+  const user = await requireAdmin();
   const { t } = await getI18n();
   const name = text(form, "name", 120);
   const dob = text(form, "dob", 10);
@@ -33,13 +41,13 @@ export async function addChildRecord(_previous: FormState, form: FormData): Prom
 }
 
 export async function removeChildRecord(form: FormData) {
-  const user = await requireUser();
+  const user = await requireAdmin();
   await removeChild(user.id, idFrom(form));
   refresh();
 }
 
 export async function addBeneficiaryRecord(_previous: FormState, form: FormData): Promise<FormState> {
-  const user = await requireUser();
+  const user = await requireAdmin();
   const { t } = await getI18n();
   const name = text(form, "name", 120);
   const relation = text(form, "relation", 60);
@@ -53,7 +61,7 @@ export async function addBeneficiaryRecord(_previous: FormState, form: FormData)
 }
 
 export async function removeBeneficiaryRecord(form: FormData) {
-  const user = await requireUser();
+  const user = await requireAdmin();
   await removeBeneficiary(user.id, idFrom(form));
   refresh();
 }
@@ -68,7 +76,7 @@ export async function requestEquipment(): Promise<FormState> {
 }
 
 export async function uploadFamilyDocument(_previous: FormState, form: FormData): Promise<FormState> {
-  const user = await requireUser();
+  const user = await requireAdmin();
   const kind: DocumentKind = form.get("kind") === "marriage" ? "marriage" : "birth";
   const saved = await storeUpload(user.id, form.get("file"));
   if ("problem" in saved) return { error: uploadProblemText((await getI18n()).t, saved.problem) };

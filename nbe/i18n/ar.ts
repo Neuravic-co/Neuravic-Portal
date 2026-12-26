@@ -538,6 +538,7 @@ export const ar: Dictionary = {
   errUrl: "أدخل عنوان موقع كاملاً يبدأ بـ https://",
   okTool: (n: Arg) =>"تمت إضافة "+n+" إلى الأدوات.",
   adminsAddTools: "المسؤولون فقط يمكنهم إضافة الأدوات.",
+  adminsEditRecords: "المسؤولون فقط يمكنهم تعديل هذه السجلات. يمكنك عرضها.",
   ptProfile: "الملف الشخصي",
   ptContract: "تفاصيل العقد",
   ctTitle: "عقد العمل",

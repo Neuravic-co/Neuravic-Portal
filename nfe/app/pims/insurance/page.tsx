@@ -3,6 +3,7 @@ import Link from "next/link";
 import { removeBeneficiaryRecord } from "@nbe/actions/pims";
 import { BeneficiaryForm } from "@nfe/components/pims/beneficiary-form";
 import { CardTitle, Row } from "@nfe/components/pims/fact";
+import { isAdmin } from "@nbe/auth/roles";
 import { requireUser } from "@nbe/auth/session";
 import { initials, shortDate } from "@nbe/utils/format";
 import { getI18n } from "@nbe/i18n/server";
@@ -17,6 +18,7 @@ const COVERAGE = { inpatient: "100%", outpatient: "80%", dental: "AED 3,000", op
 
 export default async function InsurancePage() {
   const user = await requireUser();
+  const canEdit = isAdmin(user.role);
   const { t, locale, num } = await getI18n();
   const date = (iso: string) => shortDate(iso, locale);
   const marital = asMarital(user.marital_status);
@@ -149,9 +151,11 @@ export default async function InsurancePage() {
                   <span className="muted fs-13">{item.relation}</span>
                 </span>
                 <span className="share">{num(item.share)}%</span>
-                <button type="submit" className="btn-2 btn--row">
-                  {t.removeL}
-                </button>
+                {canEdit ? (
+                  <button type="submit" className="btn-2 btn--row">
+                    {t.removeL}
+                  </button>
+                ) : null}
               </form>
             ))}
             {beneficiaries.length === 0 ? (
@@ -168,7 +172,7 @@ export default async function InsurancePage() {
           </section>
           <section className="tcard tcard--roomy gap-10">
             <CardTitle>{t.addBenefT}</CardTitle>
-            <BeneficiaryForm />
+            {canEdit ? <BeneficiaryForm /> : <p className="notice notice--warn notice--sm">{t.adminsEditRecords}</p>}
           </section>
         </div>
       </div>
