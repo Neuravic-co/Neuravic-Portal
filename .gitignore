@@ -44,9 +44,6 @@ next-env.d.ts
 # Local database
 /data/
 
-# Written by `next dev`; not part of the project (CLAUDE.md is)
-AGENTS.md
-
 # Secrets and keys: never commit these
 *.key
 *.crt
