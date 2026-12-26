@@ -14,7 +14,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ doc:
   if (!user) return new Response("Sign in first.", { status: 401 });
   const { doc } = await params;
   const contract = await getContract(user.id);
-  if (!isContractDocument(doc) || !contract) return new Response("Not found.", { status: 404 });
+  if (!isContractDocument(doc)) return new Response("Not found.", { status: 404 });
 
   const { t, locale, dir, lang } = await getI18n();
   const titles = { offer: t.docOffer, contract: t.docContract, nda: t.docNda, job: t.docJd };

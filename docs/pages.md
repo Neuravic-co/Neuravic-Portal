@@ -24,7 +24,7 @@ are real routes, so they can be linked to and work without JavaScript.
 | --- | --- | --- |
 | `/overview` | Greeting and live status; alerts (account status, password or tool access running out); the next holidays and the newest benefits | `users`, `tool_access`, `nbe/data/holidays.ts`, `benefits` |
 | `/pims` | Profile: personal and work details, bio, password change | `users`, `teams` |
-| `/pims/contract` | Contract terms, leave allowance and printable documents (`/api/documents/contract/[doc]`) | `contracts` |
+| `/pims/contract` | Contract terms, leave allowance and printable documents (`/api/documents/contract/[doc]`). Every signed-in person sees it; fields the People team has not filled in show a dash | `contracts` |
 | `/pims/equipment` | Devices, phone line and tool accounts; request equipment (opens a hardware ticket) | `devices`, `phone_lines`, `tool_access` |
 | `/pims/civil-status` | Marital status, spouse and children, and uploaded certificates | `family_members`, `documents` |
 | `/pims/insurance` | Medical and life cover, the medical card (`/api/documents/medical-card`) and beneficiaries | `insurance_policies`, `beneficiaries` |

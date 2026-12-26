@@ -24,7 +24,28 @@ export type Contract = {
 const COLUMNS = `contract_ref, job_ref, offer_ref, position, reports_to, grade, monthly_salary, yearly_salary, housing_allowance,
   transport_allowance, job_posted_on, applied_on, interviewed_on, offer_sent_on, offer_accepted_on, signed_on, review_on`;
 
-/** The person's employment contract, or null when the People team has not added it yet. */
-export async function getContract(userId: number) {
-  return (await one<Contract>(`SELECT ${COLUMNS} FROM contracts WHERE user_id = $1`, [userId])) ?? null;
+/** What everyone sees until the People team fills their contract in: every field blank, shown as a dash. */
+export const BLANK_CONTRACT: Contract = {
+  contract_ref: "",
+  job_ref: "",
+  offer_ref: "",
+  position: "",
+  reports_to: "",
+  grade: "",
+  monthly_salary: "",
+  yearly_salary: "",
+  housing_allowance: "",
+  transport_allowance: "",
+  job_posted_on: "",
+  applied_on: "",
+  interviewed_on: "",
+  offer_sent_on: "",
+  offer_accepted_on: "",
+  signed_on: "",
+  review_on: "",
+};
+
+/** The person's employment contract. Everyone has one to view; fields the People team has not filled in are blank. */
+export async function getContract(userId: number): Promise<Contract> {
+  return (await one<Contract>(`SELECT ${COLUMNS} FROM contracts WHERE user_id = $1`, [userId])) ?? BLANK_CONTRACT;
 }

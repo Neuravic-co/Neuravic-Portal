@@ -21,7 +21,6 @@ export default async function ContractPage() {
   const user = await requireUser();
   const { t, locale, num } = await getI18n();
   const contract = await getContract(user.id);
-  if (!contract) return <p className="empty">{t.ctNote}</p>;
 
   const date = (iso: string) => shortDate(iso, locale);
   const { team, entity } = await placementOf(user.id);
