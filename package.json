@@ -26,23 +26,23 @@
     "db:up": "docker compose -f deployment/docker-compose.yml up -d --wait postgres"
   },
   "dependencies": {
-    "next": "^16.4.2",
+    "next": "^16.5.3",
     "nodemailer": "^10.6.1",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
-    "simple-icons": "^16.36.0"
+    "simple-icons": "^16.41.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.5",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^10.13.0",
-    "eslint-config-next": "^16.4.2",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
     "typescript": "^6.0.3"
   }
 }
