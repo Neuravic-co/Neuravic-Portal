@@ -33,3 +33,5 @@ npm run docker:up              # portal + Mailpit in Docker
 - Every change needs a test at the lowest layer that can show it (unit, integration, then browser).
 - Never commit `.env`, `data/` or databases.
 - Keep `docs/` in step with behaviour, routes, roles, data and folders.
+
+For how the application works, read @AGENTS.md
